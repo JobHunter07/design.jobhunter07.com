@@ -1,0 +1,7 @@
+# Rapid dev mode, set 2026-12-02 by the repository owner.
+# The owner asked for L4 and direct landing on main with no PRs for now.
+# Remove this file or lower the level when the repo returns to a review flow.
+autonomy:
+  default: L4
+  max: L4
+  freeze: false

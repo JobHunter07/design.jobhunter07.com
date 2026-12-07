@@ -46,3 +46,9 @@ storybook-static
 # agent state (keep memory tracked, ignore the rest)
 .openhands/*
 !.openhands/memory/
+
+# test artifacts
+/test-results
+/playwright-report
+__pycache__/
+*.pyc

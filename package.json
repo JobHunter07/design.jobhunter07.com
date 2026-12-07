@@ -1,5 +1,5 @@
 {
-  "name": "nextjs-app",
+  "name": "jobhunter07-design",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,10 @@
     "lint": "eslint",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:docs": "python3 scripts/check_docs_drift.py",
+    "check:structure": "python3 scripts/check_structure.py",
+    "check:harness": "npm run check:docs && npm run check:structure && npx tsc --noEmit && npm run lint && npm run build-storybook"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -18,6 +21,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.0",
+    "@fission-ai/openspec": "^2.3.0",
     "@storybook/addon-a11y": "^10.6.7",
     "@storybook/addon-docs": "^10.6.7",
     "@storybook/addon-onboarding": "^10.6.7",

@@ -1,0 +1,21 @@
+{
+  "forbidden_patterns": [
+    "**/temp_*",
+    "**/*_new.*",
+    "**/*_old.*",
+    "**/*_backup.*",
+    "**/*_fix.*",
+    "**/*.bak"
+  ],
+  "ignored_directories": [
+    ".git",
+    ".openhands",
+    ".next",
+    "node_modules",
+    "storybook-static",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    "__pycache__"
+  ]
+}
