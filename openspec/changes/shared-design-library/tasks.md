@@ -17,7 +17,8 @@
 
 - [ ] 3.1 Set version `1.0.0`, write `CHANGELOG.md` with the initial contents (tokens, fonts, base styles, components shipped).
 - [ ] 3.2 `npm version 1.0.0` and push the tag; confirm `github:JobHunter07/design.jobhunter07.com#semver:^1` resolves in a scratch directory.
-- [ ] 3.3 Record the release process in `docs/conventions/release.md`.
+- [ ] 3.3 Record the release process in `docs/conventions/release.md`, including that the tag deploys the site at the same version.
+- [ ] 3.4 Show the version in the deployed site (Storybook manager or a footer) and add a gate step that fails when it differs from `package.json`.
 
 ## 4. Adopt in bounty
 

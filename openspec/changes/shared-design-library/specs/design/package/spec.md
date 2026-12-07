@@ -60,6 +60,17 @@ changed, what broke and the migration for a breaking change.
 - **WHEN** a component's prop is removed or renamed
 - **THEN** the release is a major, and the changelog shows the before and after
 
+### Requirement: The site and the package share one version
+
+The published Storybook SHALL report the same version as the package built from
+the same commit.
+
+#### Scenario: An app installs 1.2.0 and opens the site
+
+- **WHEN** a consumer reads the version shown by the deployed Storybook
+- **THEN** it equals the version in the consumer's lockfile, and a mismatch fails
+  the release gate
+
 ### Requirement: The distribution channel is an implementation detail
 
 Where the artifact is served from — a git tag today, a registry later — SHALL NOT

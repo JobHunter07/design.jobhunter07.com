@@ -113,11 +113,17 @@ needing a fix.
 
 ## Release
 
+One version covers both artifacts: the tag that publishes the package is the tag
+that deploys the Storybook, so the site always documents the version an app has
+installed (ADR 0002).
+
 1. `npm version minor` — writes the version and creates the tag.
 2. `npm run build:lib` and the gate.
 3. `git push --follow-tags`.
 4. Append the changelog entry: what changed, what broke, the migration.
-5. Route A consumers pick it up on their next `npm install`; Route B consumers on
+5. The Pages deploy publishes Storybook from the same tag, and the gate asserts
+   the site's reported version equals `package.json`'s.
+6. Phase 1 consumers pick it up on their next `npm install`; Phase 2 consumers on
    the publish workflow.
 
 A major bump is required when a prop is removed or renamed, a token is renamed,
