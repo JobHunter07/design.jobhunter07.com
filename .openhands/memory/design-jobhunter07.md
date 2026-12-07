@@ -133,3 +133,18 @@ metrics, so one baseline cannot serve both.
   listed. Build itself passed. Same known trap as above — re-running fixes it.
 - Live site still served the `4a38d5d` build until a deploy succeeds.
 - Re-triggered by a docs-only commit (this note) on 2026-11-19.
+
+## 2026-12-06 — harness adopted, two OpenSpec changes opened
+
+- The repo now runs the same setup as the seeker app: OpenSpec, lever skills,
+  `scripts/check_docs_drift.py` + `check_structure.py`, and
+  `npm run check:harness` = docs + structure + tsc + eslint + build-storybook.
+- `check_docs_drift.py` here allows `.next/`, `storybook-static/`, `coverage/`,
+  `test-results/`, `playwright-report/` because they only exist after a build.
+- Two changes are open, in this order:
+  `openspec/changes/sync-design-with-hunt/` (palette, fonts, icons, components,
+  plus a drift check against hunt's `:root`) and
+  `openspec/changes/shared-design-library/` (publish the package; git-tag
+  dependency first, npm scope later).
+- The tokens in `src/design/tokens/theme.ts` are stale (old greens/gold); hunt is
+  the reference until the sync lands. Do not publish before it does.
