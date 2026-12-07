@@ -60,6 +60,18 @@ changed, what broke and the migration for a breaking change.
 - **WHEN** a component's prop is removed or renamed
 - **THEN** the release is a major, and the changelog shows the before and after
 
+### Requirement: The distribution channel is an implementation detail
+
+Where the artifact is served from — a git tag today, a registry later — SHALL NOT
+change what a consumer imports, which files exist inside the package, or how
+versions are compared.
+
+#### Scenario: The package moves to a registry
+
+- **WHEN** the same version is consumed by git tag and by registry
+- **THEN** the files, entry points and types are identical, and the consumer's
+  only change is the dependency specifier
+
 ### Requirement: Reproducible, offline build
 
 The package build SHALL be reproducible from a clean clone with `npm ci`, and

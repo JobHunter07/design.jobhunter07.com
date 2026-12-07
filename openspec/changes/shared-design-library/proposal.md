@@ -14,8 +14,11 @@ nothing, so the apps cannot depend on it.
   from the same sources Storybook renders, with types and a CSS entry point.
 - Define what the package exports and what it must never contain (no app data,
   no network calls, no routing, no state).
-- Version it with real semver and publish a tag per release, so a consumer pins
-  a range and upgrades on purpose.
+- Version it with real semver. Phase 1 distributes by git tag
+  (`#semver:^1`), which needs no registry account. Phase 2 moves the same
+  artifact to npm under the `@jobhunter07` scope once the owner has registered
+  it; that phase is written down here so the switch is a planned step, not a
+  surprise.
 - Document the consumption path for both apps, including the exact diff each app
   makes to adopt it.
 - Keep every app self-contained: it keeps its own build, tooling, harness and

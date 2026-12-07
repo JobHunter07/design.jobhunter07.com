@@ -13,7 +13,7 @@
 - [ ] 2.2 Add `scripts/check_package_boundary.py` to the gate: no `http`/`https` literals, no app data imports, no `localStorage`.
 - [ ] 2.3 Prove it fails on a seeded violation, then remove the seed.
 
-## 3. First release
+## 3. Phase 1 release (git tag)
 
 - [ ] 3.1 Set version `1.0.0`, write `CHANGELOG.md` with the initial contents (tokens, fonts, base styles, components shipped).
 - [ ] 3.2 `npm version 1.0.0` and push the tag; confirm `github:JobHunter07/design.jobhunter07.com#semver:^1` resolves in a scratch directory.
@@ -36,3 +36,17 @@
 - [ ] 6.1 Add a note to each app's `AGENTS.md`: shared design comes from the package; do not copy.
 - [ ] 6.2 Add the drift check for the reverse direction — a token changed in the package must reach both apps, and a token changed in an app must fail its own gate.
 - [ ] 6.3 Update `docs/decisions/0001-shared-design-system.md` from proposed to accepted, with the release tag.
+
+## 7. Later — Phase 2, npm (blocked on the owner)
+
+Owner, once: register the npm account and the `@jobhunter07` scope, create a
+granular publish token, add it to this repo as `NPM_TOKEN`, and say go.
+
+- [ ] 7.1 Confirm the token works from CI on a dry run (`npm publish --dry-run`).
+- [ ] 7.2 Add `.github/workflows/publish.yml`: on a `v*` tag, `npm ci`, the gate, `npm run build:lib`, `npm publish --provenance --access public`.
+- [ ] 7.3 Publish `1.x` and verify with `npm view @jobhunter07/design-system versions`.
+- [ ] 7.4 Switch bounty to `^1.x` and refresh its lockfile; gate, deploy, verify the live bundle hash.
+- [ ] 7.5 Switch hunt the same way, at its next release.
+- [ ] 7.6 Keep the git-tag specifier documented as the fallback in `docs/conventions/release.md`.
+- [ ] 7.7 Add a Dependabot entry for npm on both apps so upgrades arrive as PRs.
+- [ ] 7.8 Record the move in `docs/decisions/` and mark the Phase 1 note in the design doc as superseded.

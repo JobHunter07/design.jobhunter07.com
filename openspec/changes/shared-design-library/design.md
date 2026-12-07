@@ -43,7 +43,7 @@ Export map:
 
 Two routes. The package is identical either way; only the specifier changes.
 
-### Route A — git tag (chosen for the first release)
+### Phase 1 — git tag (chosen now)
 
 ```json
 "@jobhunter07/design-system": "github:JobHunter07/design.jobhunter07.com#semver:^1"
@@ -59,7 +59,7 @@ Two routes. The package is identical either way; only the specifier changes.
 | Audit | no advisories, no provenance, no `npm view` |
 | Risk | the install executes build code from the repo. Acceptable for a repo you own; not for anything else |
 
-### Route B — public npm under the `@jobhunter07` scope (switch when the scope exists)
+### Phase 2 — public npm under the `@jobhunter07` scope (later, owner-led)
 
 ```json
 "@jobhunter07/design-system": "^1.2.0"
@@ -73,7 +73,43 @@ Two routes. The package is identical either way; only the specifier changes.
 | Downside | the package is public; a private scope needs a paid plan |
 
 The switch is one line in each app's `package.json` and one line here. Nothing
-else changes, so starting with A does not paint us into a corner.
+else changes, so starting with Phase 1 does not paint us into a corner.
+
+## Phase 2: moving to npm
+
+Phase 1 is the plan of record until the owner has an npm account. Phase 2 is
+tracked here so it happens on purpose rather than drifting.
+
+Owner does, once:
+
+1. Create the npm account and the `@jobhunter07` scope (free for public
+   packages).
+2. Create a granular publish token limited to that scope, and add it to this
+   repo as the `NPM_TOKEN` Actions secret.
+3. Say go.
+
+Then, in this repo:
+
+4. Add `.github/workflows/publish.yml`: on a `v*` tag, `npm ci`, the gate,
+   `npm run build:lib`, `npm publish --provenance --access public`.
+5. Confirm `npm view @jobhunter07/design-system versions` lists the release.
+6. Keep the git-tag install path documented as the fallback: a consumer that
+   cannot reach the registry still has a working pin.
+
+Then, in each app, one line and a lockfile refresh:
+
+7. Replace `github:JobHunter07/design.jobhunter07.com#semver:^1` with
+   `^1.2.0`, run `npm install`, commit the lockfile.
+8. Run the app's gate and deploy; verify the live bundle hash as usual.
+
+What Phase 2 changes for consumers: installs stop cloning and building (the
+biggest cost of Phase 1 disappears), advisories and provenance appear, and
+Dependabot can raise upgrade PRs. What it costs: a public package, and a token
+that must be rotated.
+
+Exit criteria for Phase 1: both apps install from the tag, and the release
+process in `docs/conventions/release.md` is followed at least twice without
+needing a fix.
 
 ## Release
 
