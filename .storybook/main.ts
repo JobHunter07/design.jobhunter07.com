@@ -29,6 +29,7 @@ a{color:#e9b44c}
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
     "@storybook/addon-docs",
+    "@storybook/addon-mcp",
   ],
   framework: {
     name: "@storybook/nextjs-vite",
