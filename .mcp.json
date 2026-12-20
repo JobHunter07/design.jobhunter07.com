@@ -1,8 +1,6 @@
 {
   "mcpServers": {
-    "jobhunter07-storybook": {
-      "type": "http",
-      "url": "http://localhost:6006/mcp"
-    }
+    "jobhunter07-storybook": { "type": "http", "url": "https://design-mcp.jobhunter07.com/mcp" },
+    "jobhunter07-storybook-local": { "type": "http", "url": "http://localhost:6006/mcp" }
   }
 }

@@ -20,3 +20,12 @@ Start it: `npm run storybook` then agents connect to `http://localhost:6006/mcp`
 or `npx mcp-add --type http --url "http://localhost:6006/mcp" --scope project`).
 Tools: stories-preview, stories-changed, stories-find-by-component, docs-list/docs-show (components manifest), test-run.
 Docs: https://storybook.js.org/docs/ai/reference/mcp-server
+
+## Hosted Storybook MCP (QA #24, Brian 2026-12-20)
+Always-on read-only MCP Worker for agents: https://design-mcp.jobhunter07.com/mcp
+(Worker `jobhunter07-storybook-mcp`, source `mcp-worker/worker.js`, Cloudflare free tier).
+Static Storybook Pages stays for humans; this Worker serves design knowledge to agents:
+tools docs-list, docs-show, stories-find-by-component, get-storybook-story-instructions, tokens.
+Data: published index.json cached 300s (refreshes itself after each Storybook deploy; no redeploy needed).
+Local official addon MCP remains available via `npm run storybook` (localhost:6006/mcp) for
+stories-preview/test-run during development. Crews: query hosted MCP before building any UI/design.

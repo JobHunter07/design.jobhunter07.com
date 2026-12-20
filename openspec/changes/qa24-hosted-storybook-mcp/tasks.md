@@ -1,0 +1,4 @@
+- [x] TDD tool handlers (mcp-worker/worker.test.mjs 8/8)
+- [x] Deploy Worker + custom domain design-mcp.jobhunter07.com
+- [x] Verify live initialize/tools-list/docs-show
+- [x] Docs + .mcp.json hosted entry; crew instructions point here
