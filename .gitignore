@@ -52,3 +52,6 @@ storybook-static
 /playwright-report
 __pycache__/
 *.pyc
+
+# storybook build lock
+.storybook/storybook.lock
