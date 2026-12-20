@@ -177,7 +177,14 @@ export function GeminiCrewPanel({ callsToday = 0, dailyCallCap = 40, tokensToday
 }
 
 /** Three-crew panels + neuron fuel gauge, as live in Admin. */
-export function CrewPanels({ neuronPct = 38, gemini }: { neuronPct?: number; gemini?: GeminiCrewState }) {
+export interface PaceGovernorState {
+  publishedToday?: number; buffer?: number; allowance?: number;
+  bip?: "reserved" | "live";
+}
+export function CrewPanels({ neuronPct = 38, gemini, pace }: {
+  neuronPct?: number; gemini?: GeminiCrewState; pace?: PaceGovernorState;
+}) {
+  const paceState = { publishedToday: 1, buffer: 0, allowance: 1, bip: "reserved" as const, ...pace };
   return (
     <div className="cf">
       <div className="cf-three">
@@ -187,10 +194,14 @@ export function CrewPanels({ neuronPct = 38, gemini }: { neuronPct?: number; gem
           <ul className="cf-rows">
             <li><span>Researcher + Writer</span><span className="cf-chip">every 3 hours</span></li>
             <li><span>Editor + SEO + Approver</span><span className="cf-chip">every 3 hours, +1h offset</span></li>
-            <li><span>Publisher</span><span className="cf-chip">crank sweep every 3 hours at :07 ET</span></li>
+            <li><span>Publisher</span><span className="cf-chip">governed sweep every 3 hours at :07 ET</span></li>
             <li><span>Post Editor + Follow-Upper</span><span className="cf-chip">daily evening</span></li>
             <li><span>Lessons Learned</span><span className="cf-chip">Mondays, with analytics</span></li>
+            <li><span>Pace Target</span><span className="cf-chip">10 live/day (ET)</span></li>
+            <li><span>Published Today (ET)</span><span className="cf-chip">{paceState.publishedToday} / 10 · Building In Public {paceState.bip === "live" ? "live" : "slot reserved"}</span></li>
+            <li><span>Buffer (Gate-Passed Waiting)</span><span className="cf-chip">{paceState.buffer} waiting · next sweep allowance {paceState.allowance}</span></li>
           </ul>
+          <p className="cf-sub">Pace governor (Brian, Dec 20): max 10 live posts per ET day, Building In Public counts inside the 10 with its slot reserved, releases spaced per 3-hourly sweep (cap 3), gate-passed excess buffers oldest-first with series order preserved.</p>
         </section>
         <section className="cf-panel" aria-label="Cloudflare Crew">
           <span className="cf-crew cf-crew-cloudflare">Cloudflare</span><h3>Cloudflare Crew</h3>

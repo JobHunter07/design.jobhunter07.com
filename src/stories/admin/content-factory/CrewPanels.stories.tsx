@@ -6,7 +6,7 @@ const meta = {
   title: 'Admin/Content Factory/Crew',
   component: CrewPanels,
   parameters: { layout: 'padded', docs: { description: { component:
-    'Three crews, same board, same gates: Muse cron crew (release train owner), Cloudflare Workers AI crew (backup publisher, neuron-budgeted), and Gemini Crew (worker-direct free-tier text overflow, QA #19/#20 — editor/research text spends no neurons, pace 3 → 5 posts/day, self-cap 40 calls/day). The nine workers — Researcher, Writer, Editor, SEO, Approver, Publisher, Post Editor, Follow-Upper, Lessons Learned — each open a live console.' } } },
+    'Three crews, same board, same gates: Muse cron crew (release train owner), Cloudflare Workers AI crew (backup publisher, neuron-budgeted), and Gemini Crew (worker-direct free-tier text overflow, QA #19/#20 — editor/research text spends no neurons, creation pace 6 → 8 posts/day, release governed at 10 live/day (QA #22), self-cap 40 calls/day). The nine workers — Researcher, Writer, Editor, SEO, Approver, Publisher, Post Editor, Follow-Upper, Lessons Learned — each open a live console.' } } },
 } satisfies Meta<typeof CrewPanels>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -45,3 +45,16 @@ export const GeminiLastCallFailed: Story = {
   ),
 };
 export const WorkerLineStory: Story = { name: 'Worker Line (Nine Workers)', render: () => <div className="cf"><WorkerLine /></div> };
+
+export const PaceGovernorMorning: Story = {
+  name: 'Pace Governor — Morning, BIP Slot Reserved',
+  args: { pace: { publishedToday: 1, buffer: 0, allowance: 1, bip: 'reserved' } },
+};
+export const PaceGovernorBufferDraining: Story = {
+  name: 'Pace Governor — Buffer Draining, Spaced',
+  args: { pace: { publishedToday: 6, buffer: 5, allowance: 1, bip: 'reserved' } },
+};
+export const PaceGovernorCapReached: Story = {
+  name: 'Pace Governor — 10/10 Cap Reached, Excess Buffered',
+  args: { pace: { publishedToday: 10, buffer: 4, allowance: 0, bip: 'live' } },
+};
