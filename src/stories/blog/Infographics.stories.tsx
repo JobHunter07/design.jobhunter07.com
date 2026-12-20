@@ -40,7 +40,7 @@ export const HeroStandard: Story = {
       </ul>
       <h3>Motif Rules</h3>
       <ul>
-        <li>Library: graph, compass, clock, rocket, gates, funnel, card, editor, bug, waves, stages, profile, spec, blocks, moon, calc, ledger, ghost, prompt.</li>
+        <li>Library: graph, compass, clock, rocket, gates, funnel, card, editor, bug, waves, stages, profile, spec, blocks, moon, calc, ledger, ghost, prompt, tags, heat.</li>
         <li>Geometric shapes only, brand tokens only, no AI text, no stock-photo look.</li>
         <li>Flux human photo optional only where a human scene earns it.</li>
       </ul>
