@@ -100,21 +100,27 @@ function share(spec: Spec) {
   b += `<rect x="70" y="530" width="150" height="8" fill="${C.clay}"/>`;
   return frame("JobHunter07", "", b);
 }
+// HERO STANDARD (Brian 2026-12-20, design Storybook Blog > Infographics):
+// 1600x1000, gradient sage, title left Georgia 74 bold, accent rule,
+// JOBHUNTER07 label letter-spaced, category pill top-left, motif right
+// (node-graph default, from build-unique-images.mjs approved heroes).
+// Tokens: deep #1E3A2C, sage #446B54, fire #E86A2C, gold #E9B44C, cream #F7F1E3.
 function hero(spec: Spec) {
-  let b = `<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4a3c"/><stop offset="0.65" stop-color="#1e3a2c"/><stop offset="1" stop-color="#7a3c14"/></linearGradient></defs>`
-    + `<rect width="1200" height="630" fill="url(#hg)"/>`
-    + `<polygon points="0,630 340,300 560,470 820,240 1200,520 1200,630" fill="#142a1f" opacity="0.75"/>`
-    // Node-graph motif reused from scripts/build-unique-images.mjs "graph"
-    // (approved Patterns In Real Systems hero, Brian 2026-12-20).
-    + `<g stroke="#f7f1e3" stroke-width="10" opacity="0.85"><line x1="950" y1="300" x2="800" y2="150"/><line x1="950" y1="300" x2="1100" y2="140"/><line x1="950" y1="300" x2="810" y2="460"/><line x1="950" y1="300" x2="1090" y2="450"/><line x1="800" y1="150" x2="1100" y2="140"/><line x1="810" y1="460" x2="1090" y2="450"/></g>`
-    + `<circle cx="950" cy="300" r="54" fill="#e9b44c"/><circle cx="800" cy="150" r="42" fill="#e86a2c"/><circle cx="1100" cy="140" r="42" fill="#f7f1e3"/><circle cx="810" cy="460" r="42" fill="#f7f1e3"/><circle cx="1090" cy="450" r="42" fill="#e86a2c"/>`;
-  wrap(spec.data || spec.title, 26).forEach((l, i) => { b += T(70, 210 + i * 76, l, 64, C.cream, "bold"); });
-  if (spec.subtitle) b += T(70, 500, spec.subtitle.slice(0, 66), 28, "#e9f2ea");
-  b += T(70, 580, "JobHunter07 · One-and-Done Matching", 22, C.muted);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="${esc(spec.title)}">${b}</svg>`;
+  const lines = wrap(spec.data || spec.title, 18).slice(0, 3);
+  let b = `<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A2C"/><stop offset="1" stop-color="#446B54"/></linearGradient></defs>`
+    + `<rect width="1600" height="1000" fill="url(#hg)"/>`
+    + `<circle cx="1420" cy="90" r="300" fill="#E86A2C" opacity="0.16"/><circle cx="120" cy="940" r="260" fill="#E9B44C" opacity="0.16"/>`
+    + `<g stroke="#F7F1E3" stroke-width="16" opacity="0.85"><line x1="1190" y1="500" x2="980" y2="300"/><line x1="1190" y1="500" x2="1400" y2="290"/><line x1="1190" y1="500" x2="990" y2="710"/><line x1="1190" y1="500" x2="1410" y2="690"/><line x1="980" y1="300" x2="1400" y2="290"/><line x1="990" y1="710" x2="1410" y2="690"/></g>`
+    + `<circle cx="1190" cy="500" r="78" fill="#E9B44C"/><circle cx="980" cy="300" r="58" fill="#E86A2C"/><circle cx="1400" cy="290" r="58" fill="#F7F1E3"/><circle cx="990" cy="710" r="58" fill="#F7F1E3"/><circle cx="1410" cy="690" r="58" fill="#E86A2C"/>`;
+  if (spec.subtitle) b += `<rect x="110" y="150" width="${Math.min(560, 60 + spec.subtitle.length * 19)}" height="56" rx="28" fill="#E86A2C"/>`
+    + `<text x="140" y="188" font-family="sans-serif" font-size="27" font-weight="700" letter-spacing="3" fill="#F7F1E3">${esc(spec.subtitle.toUpperCase())}</text>`;
+  b += `<rect x="110" y="300" width="86" height="14" rx="7" fill="#E86A2C"/>`;
+  lines.forEach((l, i) => { b += `<text x="108" y="${415 + i * 92}" font-size="74" font-weight="700" fill="#F7F1E3" font-family="Georgia, 'DejaVu Serif', serif">${esc(l)}</text>`; });
+  b += `<text x="112" y="${415 + lines.length * 92 + 26}" font-size="34" letter-spacing="6" fill="#E86A2C" font-family="sans-serif" font-weight="700">JOBHUNTER07</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="${esc(spec.title)}">${b}</svg>`;
 }
 export function renderInfographic(spec: Spec = {}) {
-  const type: string = spec.type && INFOGRAPHIC_TYPES.includes(spec.type) ? spec.type : "bars";
+  const type: string = spec.type && INFOGRAPHIC_TYPES.includes(spec.type || '') ? spec.type : "bars";
   return ({ bars, timeline, gates, fit, compare, share, hero } as Record<string, (s: Spec) => string>)[type](spec);
 }
 export function validateInfographic(spec: Spec = {}) {

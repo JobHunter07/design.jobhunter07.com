@@ -17,3 +17,57 @@ export const FitScore: Story = { args: { type: 'fit', title: 'Fit Score Breakdow
 export const Compare: Story = { args: { type: 'compare', title: 'Old Way Vs Hunt Way', old: 'Keyword games|Mystery pay|Ghosting is normal', new: 'Skills needed, plainly|Real range up front|Answer in 48 hours' } };
 export const ShareCard: Story = { args: { type: 'share', title: 'Share Card', data: 'You Hunt. You Choose. You Strike.', subtitle: 'Seekers free forever · #JobHunter07' } };
 export const HeroTreatment: Story = { args: { type: 'hero', title: 'Hero Treatment', data: 'The Summit Is For Everybody', subtitle: 'Gradient, compass sun, trail peaks, typography — no photo needed' } };
+
+// HERO GUIDELINES AND RULES (Brian 2026-12-20): Storybook captures the
+// standard every hero flows — NOT a story per post hero.
+const TOKENS: [string, string][] = [
+  ['Deep Sage', '#1E3A2C'], ['Sage', '#446B54'], ['Burnt Orange', '#E86A2C'],
+  ['Gold', '#E9B44C'], ['Cream', '#F7F1E3'], ['Light Ground', '#F3E9D2'],
+];
+export const HeroStandard: Story = {
+  name: 'Hero Standard — Guidelines And Rules',
+  args: { type: 'hero', title: 'Hero Standard' },
+  render: () => (
+    <div style={{ fontFamily: 'Georgia, serif', color: '#1E3A2C', maxWidth: 900 }}>
+      <Infographic type="hero" title="Hero Standard" data="Patterns In Real Systems" subtitle="Building JobHunter07" />
+      <h3>Format</h3>
+      <ul>
+        <li>1600×1000 PNG (SVG source), gradient sage ground, glow circles corners.</li>
+        <li>Category pill top-left, burnt orange, cream caps, letter-spaced.</li>
+        <li>Accent rule 86×14 at x110 y300; title left x108, Georgia 74 bold, max 3 lines.</li>
+        <li>JOBHUNTER07 label under title, sans 34 bold, letter-spacing 6, burnt orange.</li>
+        <li>Motif right half, one motif per post, never reused with same title.</li>
+      </ul>
+      <h3>Motif Rules</h3>
+      <ul>
+        <li>Library: graph, compass, clock, rocket, gates, funnel, card, editor, bug, waves, stages, profile, spec, blocks, moon, calc, ledger, ghost, prompt.</li>
+        <li>Geometric shapes only, brand tokens only, no AI text, no stock-photo look.</li>
+        <li>Flux human photo optional only where a human scene earns it.</li>
+      </ul>
+      <h3>Do / Don&apos;t</h3>
+      <ul>
+        <li>Do: unique motif + title per post, Title Case, cream on deep sage or deep on light ground.</li>
+        <li>Don&apos;t: reuse a hero, center the title, add extra logos, use off-brand colors, bake body text in.</li>
+      </ul>
+    </div>
+  ),
+};
+export const PaletteTokens: Story = {
+  name: 'Hero Palette Tokens',
+  args: { type: 'hero', title: 'Palette' },
+  render: () => (
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontFamily: 'sans-serif' }}>
+      {TOKENS.map(([name, hex]) => (
+        <div key={hex} style={{ width: 150 }}>
+          <div style={{ background: hex, height: 90, borderRadius: 12, border: '1px solid #ccc' }} />
+          <div style={{ fontWeight: 700, marginTop: 6 }}>{name}</div>
+          <div>{hex}</div>
+        </div>
+      ))}
+    </div>
+  ),
+};
+export const HeroLightVariant: Story = {
+  name: 'Hero Light Variant (Guideline)',
+  args: { type: 'hero', title: 'Hero Light', data: 'Decisions Stay Human', subtitle: 'Building JobHunter07' },
+};
