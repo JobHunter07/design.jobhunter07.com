@@ -103,8 +103,10 @@ function hero(spec) {
   let b = `<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4a3c"/><stop offset="0.65" stop-color="#1e3a2c"/><stop offset="1" stop-color="#7a3c14"/></linearGradient></defs>`
     + `<rect width="1200" height="630" fill="url(#hg)"/>`
     + `<polygon points="0,630 340,300 560,470 820,240 1200,520 1200,630" fill="#142a1f" opacity="0.75"/>`
-    + `<circle cx="980" cy="150" r="74" fill="#e8a04c" opacity="0.9"/>`
-    + `<circle cx="980" cy="150" r="104" fill="none" stroke="#e8a04c" stroke-width="3" opacity="0.55"/>`;
+    // Node-graph motif reused from scripts/build-unique-images.mjs "graph"
+    // (approved Patterns In Real Systems hero, Brian 2026-12-20).
+    + `<g stroke="#f7f1e3" stroke-width="10" opacity="0.85"><line x1="950" y1="300" x2="800" y2="150"/><line x1="950" y1="300" x2="1100" y2="140"/><line x1="950" y1="300" x2="810" y2="460"/><line x1="950" y1="300" x2="1090" y2="450"/><line x1="800" y1="150" x2="1100" y2="140"/><line x1="810" y1="460" x2="1090" y2="450"/></g>`
+    + `<circle cx="950" cy="300" r="54" fill="#e9b44c"/><circle cx="800" cy="150" r="42" fill="#e86a2c"/><circle cx="1100" cy="140" r="42" fill="#f7f1e3"/><circle cx="810" cy="460" r="42" fill="#f7f1e3"/><circle cx="1090" cy="450" r="42" fill="#e86a2c"/>`;
   wrap(spec.data || spec.title, 26).forEach((l, i) => { b += T(70, 210 + i * 76, l, 64, C.cream, "bold"); });
   if (spec.subtitle) b += T(70, 500, spec.subtitle.slice(0, 66), 28, "#e9f2ea");
   b += T(70, 580, "JobHunter07 · One-and-Done Matching", 22, C.muted);
