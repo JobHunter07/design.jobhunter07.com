@@ -19,7 +19,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+
+  # Stage 6: deploy only after tests + Storybook build + visual compare pass.
+  gate:
+    name: Pipeline gate (tests + Storybook + visual compare)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Build Storybook
+        run: npm run build-storybook
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Visual compare (Playwright screenshot tests)
+        run: npm run test:e2e
+      - name: Upload visual-compare evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-compare-deploy-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
   deploy:
+    needs: gate
     runs-on: ubuntu-latest
     
     environment:

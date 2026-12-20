@@ -1,0 +1,54 @@
+name: Pipeline Gate (tests + Storybook + visual compare)
+
+# Stage 6 gate (Brian, 2026-12-19): Mock -> Storybook -> OpenSpec -> TDD ->
+# Compare -> Deploy. This workflow is the Compare gate: nothing deploys
+# unless tests, the Storybook build, and the Playwright visual comparison
+# all pass. deploy-storybook.yml runs the same gate job before deploying.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Tests + Storybook build + visual compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Build Storybook
+        run: npm run build-storybook
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Visual compare (Playwright screenshot tests)
+        # playwright.config.ts boots Storybook on :6006 and compares
+        # against committed snapshots in playwright/*-snapshots/.
+        # A visual diff fails the gate; update snapshots only after
+        # Brian approves the new mock (see docs/PIPELINES.md).
+        run: npm run test:e2e
+      - name: Upload visual-compare evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-compare-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
