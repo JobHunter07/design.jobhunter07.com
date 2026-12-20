@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { HireRewardPanel, NoGhostingPanel } from '../../components/one-and-done/HuntRewards';
 
 const meta = {
-  title: 'OneAndDone/Community & Rewards/Hire Reward + No Ghosting',
+  title: 'Bounty/Community/Hire Reward + No Ghosting',
   component: HireRewardPanel,
   parameters: {
     layout: 'padded',

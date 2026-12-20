@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { TargetCard } from '../../components/one-and-done/TargetCard';
 
 const meta = {
-  title: 'OneAndDone/Cards/Target Card',
+  title: 'Bounty/Cards/Target Card',
   component: TargetCard,
   parameters: {
     layout: 'padded',

@@ -14,14 +14,14 @@ import { create as createTheme } from 'storybook/theming/create';
 const theme = createTheme({
   base: 'light',
 
-  brandTitle: 'JobHunter07 — One-and-Done Matching',
+  brandTitle: 'JobHunter07 — Design System',
   brandUrl: 'https://jobhunter07.com',
   brandTarget: '_self',
 
   // Preview palette: --forest #16281c, --forest2 #1e3826, --moss #2f5d3a,
   // --paper #fdfaf3, --gold #c9a227, gold text #f5d76e, muted green #9db894.
-  colorPrimary: '#2f5d3a',
-  colorSecondary: '#c9a227',
+  colorPrimary: '#446b54',
+  colorSecondary: '#e86a2c',
 
   // UI — dark-green sidebar, cream canvas, like the preview.
   appBg: '#16281c',
@@ -37,8 +37,8 @@ const theme = createTheme({
 
   // Toolbar / top bar
   barTextColor: '#e6efdf',
-  barSelectedColor: '#f5d76e',
-  barHoverColor: '#f5d76e',
+  barSelectedColor: '#e86a2c',
+  barHoverColor: '#e9b44c',
   barBg: '#16281c',
 
   // Form inputs (sidebar search)

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Leaderboard } from '../../components/one-and-done/Leaderboard';
 
 const meta = {
-  title: 'OneAndDone/Community & Rewards/Leaderboard',
+  title: 'Bounty/Community/Leaderboard',
   component: Leaderboard,
   parameters: {
     layout: 'padded',

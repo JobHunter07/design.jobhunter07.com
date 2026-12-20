@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { ProcessTrail } from '../../components/one-and-done/ProcessTrail';
 
 const meta = {
-  title: 'OneAndDone/Coins & Hunt Flow/Process Trail + Stage Tracker',
+  title: 'Hunt/Flow/Process Trail + Stage Tracker',
   component: ProcessTrail,
   parameters: {
     layout: 'padded',

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { AvailabilityPanel } from '../../components/one-and-done/AvailabilityPanel';
 
 const meta = {
-  title: 'OneAndDone/Coins & Hunt Flow/Availability Panels',
+  title: 'Hunt/Flow/Availability Panels',
   component: AvailabilityPanel,
   parameters: {
     layout: 'padded',

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { JobHunterTopNav } from '../design/jobhunter07/TopNav';
 
 const meta = {
-  title: 'JobHunter07.com/Shell/Top Nav',
+  title: 'Root/Shell/Top Nav',
   component: JobHunterTopNav,
   parameters: {
     layout: 'fullscreen',

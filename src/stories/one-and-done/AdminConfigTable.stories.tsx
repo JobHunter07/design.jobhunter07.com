@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { AdminConfigTable } from '../../components/one-and-done/AdminConfigTable';
 
 const meta = {
-  title: 'OneAndDone/Admin & Money/Admin Config Table',
+  title: 'Admin/Money/Admin Config Table',
   component: AdminConfigTable,
   parameters: {
     layout: 'padded',

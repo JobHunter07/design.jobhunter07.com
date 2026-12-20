@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { CoinWallet } from '../../components/one-and-done/CoinWallet';
 
 const meta = {
-  title: 'OneAndDone/Coins & Hunt Flow/Coin Wallet + Ledger',
+  title: 'Hunt/Flow/Wallet + Ledger',
   component: CoinWallet,
   parameters: {
     layout: 'padded',

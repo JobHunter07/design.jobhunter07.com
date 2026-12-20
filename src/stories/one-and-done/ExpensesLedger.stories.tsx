@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { ExpensesLedger } from '../../components/one-and-done/ExpensesLedger';
 
 const meta = {
-  title: 'OneAndDone/Admin & Money/Expenses Ledger',
+  title: 'Admin/Money/Expenses Ledger',
   component: ExpensesLedger,
   parameters: {
     layout: 'padded',

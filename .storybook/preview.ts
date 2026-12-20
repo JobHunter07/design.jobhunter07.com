@@ -17,7 +17,7 @@ const withJobHunterTheme: Decorator = (Story, context) => {
   // ONLY to One-and-Done stories. Brian's landing stories keep the
   // plain token background and are untouched by the ported CSS.
   const isOneAndDone =
-    typeof context.title === 'string' && context.title.startsWith('OneAndDone');
+    typeof context.title === 'string' && /^(Hunt|Bounty|Admin)\//.test(context.title);
 
   const themeStyles: React.CSSProperties = isOneAndDone
     ? {
@@ -84,6 +84,11 @@ const preview: Preview = {
     },
   },
   parameters: {
+    options: {
+      storySort: {
+        order: ['Foundations', 'Shared Components', 'Root', 'Hunt', 'Bounty', 'Blog', 'Admin'],
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

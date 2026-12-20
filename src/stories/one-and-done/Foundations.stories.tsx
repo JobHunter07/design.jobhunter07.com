@@ -258,7 +258,7 @@ function Foundations() {
 }
 
 const meta = {
-  title: 'OneAndDone/Foundations/Buttons, Chips, Badges & Tracker',
+  title: 'Shared Components/Buttons, Chips, Badges & Tracker',
   component: Foundations,
   parameters: {
     layout: 'padded',

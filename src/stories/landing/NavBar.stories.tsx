@@ -4,7 +4,7 @@ import React from 'react';
 import { JobHunterTopNav } from '../../design/jobhunter07/TopNav';
 
 const meta = {
-  title: 'Landing/NavBar',
+  title: 'Root/NavBar',
   component: JobHunterTopNav,
   parameters: {
     layout: 'fullscreen',

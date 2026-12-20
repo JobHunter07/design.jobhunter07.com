@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { AdminStatsPanel } from '../../components/one-and-done/AdminStatsPanel';
 
 const meta = {
-  title: 'OneAndDone/Admin & Money/Business Stats Charts',
+  title: 'Admin/Money/Business Stats Charts',
   component: AdminStatsPanel,
   parameters: {
     layout: 'padded',

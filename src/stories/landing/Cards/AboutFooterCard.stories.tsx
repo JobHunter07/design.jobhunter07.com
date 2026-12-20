@@ -4,7 +4,7 @@ import React from 'react';
 import { AboutFooterCard } from '../../../components/cards/AboutFooterCard';
 
 const meta = {
-  title: 'Landing/Cards/AboutFooterCard',
+  title: 'Root/Cards/AboutFooterCard',
   component: AboutFooterCard,
   parameters: {
     layout: 'centered',

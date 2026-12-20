@@ -4,7 +4,7 @@ import React from 'react';
 import { JobHunterPage } from '../design/jobhunter07/Page';
 
 const meta = {
-  title: 'JobHunter07.com/Pages/Home',
+  title: 'Root/Pages/Home',
   component: JobHunterPage,
   parameters: {
     layout: 'fullscreen',

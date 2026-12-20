@@ -5,7 +5,7 @@ import { ToolsSection } from '../../components/tools/ToolsSection';
 import { tools } from '../../data/landing';
 
 const meta = {
-  title: 'Landing/ToolsSection',
+  title: 'Root/ToolsSection',
   component: ToolsSection,
   parameters: {
     layout: 'fullscreen',

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { InviteEmail } from '../../components/one-and-done/InviteEmail';
 
 const meta = {
-  title: 'OneAndDone/Inbox Hunts/Invite Email',
+  title: 'Hunt/Inbox Hunts/Invite Email',
   component: InviteEmail,
   parameters: {
     layout: 'padded',

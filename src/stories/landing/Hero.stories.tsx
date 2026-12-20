@@ -4,7 +4,7 @@ import React from 'react';
 import { HeroSection } from '../../design/jobhunter07/HeroSection';
 
 const meta = {
-  title: 'Landing/Hero',
+  title: 'Root/Hero',
   component: HeroSection,
   parameters: {
     layout: 'fullscreen',

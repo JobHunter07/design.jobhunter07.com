@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { TotalCompPanel } from '../../components/one-and-done/TotalCompPanel';
 
 const meta = {
-  title: 'OneAndDone/Coins & Hunt Flow/Total-Comp Panel',
+  title: 'Hunt/Flow/Total-Comp Panel',
   component: TotalCompPanel,
   parameters: {
     layout: 'padded',

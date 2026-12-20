@@ -136,7 +136,7 @@ const ThemePalettePage: React.FC<ThemePalettePageProps> = ({ mode }) => {
 };
 
 const meta = {
-  title: 'Foundations/Theme Palette',
+  title: 'Foundations/Color',
   component: ThemePalettePage,
   parameters: {
     layout: 'fullscreen',

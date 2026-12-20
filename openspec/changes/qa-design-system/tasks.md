@@ -1,0 +1,5 @@
+- [x] Manager theme + sidebar overrides, remove Example/Configure + onboarding addon
+- [x] Rehome stories into Foundations/Root/Hunt/Bounty/Blog/Admin, storySort order
+- [x] Canonical tokens in theme.ts, live-site audit in docs/design-system.md
+- [x] Foundations + per-section guidelines stories
+- [ ] Gate, deploy, live E2E
