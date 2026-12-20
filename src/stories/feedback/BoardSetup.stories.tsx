@@ -5,38 +5,43 @@ import { tokens } from '../../design/tokens/theme';
 // Feedback > Board Setup (Brian, Dec 20 2026 — pipeline: mock -> Storybook
 // -> OpenSpec in JobHunter07/plans -> deploy changes -> publish live).
 //
+// REVISED Dec 20 2026 4:57 PM EST per Brian: the original board setup
+// direction ("community-built job hunting tools / hunter-style toolkit") is
+// gone. This mock mirrors the current JobHunter07 sites and design system:
+// One-and-Done Matching inside JobHunter07, either side hunts, neither is
+// prey, the target is always the role/Need.
+//
 // The board itself is third-party Fider at feedback.jobhunter07.com; its UI
 // is not our component. This story is the approved design artifact the live
 // board is tested against (branding via Fider Custom CSS, tags, statuses,
-// triage rules). Mock approved by Brian in chat Dec 20 2026.
+// triage rules).
 //
-// Token drift, noted not silently changed: the approved mock header sage
-// #5F7D54 is lighter than the canonical token sage #446B54, and its button
-// orange #E07A2F sits next to canonical burntOrange #E86A2C. The mock below
-// renders the approved hexes; when Fider Custom CSS is applied, prefer the
-// canonical tokens unless Brian picks the exact mock values.
+// Token note, drift recorded not silently changed: Brian's revised mock
+// values (primary #4E6D4F, secondary amber #F59E0B, text #1B1F1A, border
+// #E7E5E4) sit next to the canonical tokens in theme.ts (sage #446B54,
+// burntOrange #E86A2C, ink #22301F, border #E7E2D4, cream bg #F3F1EA shared).
+// The mock renders Brian's revised values; Fider Custom CSS should use the
+// canonical tokens unless Brian picks the mock values exactly.
 
-const mockSage = '#5F7D54';
-const mockOrange = '#E07A2F';
-const boardBg = '#E9F0E4';
-const cardBorder = '#D5E0CB';
-const chipBorder = '#B9CDA9';
-const softText = '#3C4A38';
-const faintText = '#7A8774';
+const creamBg = '#F3F1EA';
+const primary = '#4E6D4F';
+const headerSage = '#33513A'; // header distinctly darker than the hero
+const amber = '#F59E0B';
+const ctaOrange = '#D97706';
+const text = '#1B1F1A';
+const muted = '#5C645B';
+const border = '#E7E5E4';
 
-const existingTags = [
-  'Feature Ideas',
-  'Bug Reports',
-  'Job Tracking',
-  'AI Assistance',
-  'Automation',
-  'Usability / UX',
-  'Integrations',
-  'Mobile App',
-  'Browser Extension',
-  'Community & Support',
+const tags = [
+  'Hunt (Seekers)',
+  'Bounty (Talent Hunters)',
+  'One-and-Done Matching',
+  'Always Hunting',
+  'Skill Training',
+  'Blog & Book',
+  'Bug Report',
+  'Feature Idea',
 ];
-const newTags = ['Hunt (Seekers)', 'Bounty (Talent Hunters)', 'Blog & Book'];
 
 type Post = {
   votes: string;
@@ -50,61 +55,51 @@ type Post = {
 
 const posts: Post[] = [
   {
-    votes: '1',
-    title: 'A Job Search Platform Built by Job Hunters — For Job Hunters',
-    body: 'Existing post, kept as-is.',
+    votes: '–',
+    title: 'One-and-Done Matching — Five Hard Gates, Then A Fit Score',
+    body: 'Pay, Remote, Contract Shape, Work Authorization, Availability first. Then a 0–100 Fit Score. No match dressed up as a match.',
     status: 'IN PROGRESS',
     statusBg: '#E3EFDB',
     statusColor: '#3F612F',
-    meta: '0 comments',
+    meta: 'One-and-Done Matching',
   },
   {
     votes: '–',
-    title: 'Seed: One-and-Done Matching — Gates First, Then Fit Score',
-    body: 'Starter post so visitors see what to vote on. Honest status only.',
+    title: 'Always Hunting — Jobs Lined Up Before You Need Them',
+    body: 'Hunting runs 24/7/365 behind the scenes while you work and sleep. Click available, matches are already waiting.',
     status: 'IN PROGRESS',
     statusBg: '#E3EFDB',
     statusColor: '#3F612F',
-    meta: 'Hunt (Seekers)',
+    meta: 'Always Hunting',
   },
   {
     votes: '–',
-    title: 'Seed: Always Hunting — Jobs Lined Up Before You Need Them',
-    body: 'Starter post, status matches reality.',
+    title: '48-Hour Reply Clock — No More Ghosting',
+    body: 'The whole interview process stated up front, and a reply inside 48 hours. Either side hunts, neither is prey.',
     status: 'PLANNED',
-    statusBg: '#FDEEDA',
-    statusColor: '#9A4D12',
-    meta: 'Feature Ideas',
+    statusBg: '#FEF3C7',
+    statusColor: '#92400E',
+    meta: 'Bounty (Talent Hunters)',
   },
   {
     votes: '–',
-    title: 'Your Idea Here — Seekers And Talent Hunters Vote',
-    body: 'Top-voted ideas feed what we build next, alongside the surveys.',
+    title: 'Skill Training + Leveling — Live In Hunt',
+    body: 'Close the gap before you need the job. Tell us which skills and sources to add next.',
     status: 'OPEN',
     statusBg: '#E8EDF5',
     statusColor: '#3C4A63',
-    meta: 'Community & Support',
+    meta: 'Skill Training',
   },
 ];
 
-const chip = (isNew: boolean): React.CSSProperties => ({
-  fontSize: 11,
-  background: isNew ? '#FDEEDA' : tokens.white,
-  border: `1px solid ${isNew ? mockOrange : chipBorder}`,
-  color: isNew ? '#9A4D12' : '#43563D',
-  fontWeight: isNew ? 700 : 400,
-  borderRadius: 999,
-  padding: '3px 9px',
-});
-
 const field: React.CSSProperties = {
-  border: '1px solid #CCD8C2',
+  border: `1px solid ${border}`,
   borderRadius: 8,
   padding: '9px 10px',
   fontSize: 13,
-  color: faintText,
+  color: muted,
   marginBottom: 8,
-  background: '#FBFDF9',
+  background: tokens.white,
 };
 
 function BoardMock() {
@@ -112,9 +107,9 @@ function BoardMock() {
     <div
       style={{
         fontFamily: '"DM Sans", system-ui, sans-serif',
-        color: tokens.ink,
-        background: boardBg,
-        border: '1px solid #C9D8BF',
+        color: text,
+        background: creamBg,
+        border: `1px solid ${border}`,
         borderRadius: 14,
         overflow: 'hidden',
         maxWidth: 980,
@@ -124,7 +119,7 @@ function BoardMock() {
     >
       <div
         style={{
-          background: mockSage,
+          background: headerSage,
           color: tokens.white,
           padding: '10px 14px',
           display: 'flex',
@@ -133,26 +128,26 @@ function BoardMock() {
           flexWrap: 'wrap',
         }}
       >
-        <div
-          aria-hidden
-          style={{
-            width: 30,
-            height: 30,
-            background: tokens.ink,
-            borderRadius: 7,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 17,
-            color: '#F2A65A',
-          }}
-        >
-          ◎
-        </div>
+        {/* Actual current JobHunter07 logo asset (public/jobhunter07-logo.png,
+            copied from the brand master) — never a text/SVG-glyph compass. */}
+        <img
+          src="/jobhunter07-logo.png"
+          alt="JobHunter07 logo"
+          width={36}
+          height={36}
+          style={{ borderRadius: 8, display: 'block' }}
+        />
         <div>
           <strong style={{ fontSize: 15 }}>JobHunter07</strong>
-          <small style={{ display: 'block', opacity: 0.85, fontSize: 11 }}>
-            Community-Built Job Hunting Tools · Feedback
+          <small
+            style={{
+              display: 'block',
+              opacity: 0.85,
+              fontSize: 10,
+              letterSpacing: '.08em',
+            }}
+          >
+            FEEDBACK.JOBHUNTER07.COM
           </small>
         </div>
         <nav
@@ -165,33 +160,36 @@ function BoardMock() {
             flexWrap: 'wrap',
           }}
         >
-          <span style={{ borderBottom: `2px solid ${mockOrange}`, paddingBottom: 2 }}>
-            All Feedback
-          </span>
+          <span style={{ borderBottom: `2px solid ${amber}`, paddingBottom: 2 }}>All Feedback</span>
           <span>Roadmap</span>
           <span>Posts Feed</span>
           <span>Tom ▾</span>
         </nav>
       </div>
 
+      <div style={{ padding: '18px 14px 4px' }}>
+        <h1 style={{ fontSize: 24, margin: 0, color: headerSage }}>JobHunter07 Feedback</h1>
+      </div>
+
       <div style={{ padding: 14, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
         <section style={{ flex: '1 1 320px', minWidth: 280 }}>
           <h2 style={{ fontSize: 19, margin: '0 0 8px', lineHeight: 1.25 }}>
-            Have an idea? We&rsquo;d love to hear it.
+            Tell Us What To Build Next
           </h2>
-          <p style={{ fontSize: 13, lineHeight: 1.5, margin: '0 0 10px', color: softText }}>
-            JobHunter07 is a community-driven job-hunting platform built by the people who use
-            it. No corporations. No gatekeepers. Just a shared mission to build better tools for
-            finding work.
+          <p style={{ fontSize: 13, lineHeight: 1.5, margin: '0 0 10px', color: muted }}>
+            We&rsquo;re building One-and-Done Matching inside JobHunter07: seekers hunt roles,
+            Talent Hunters hunt talent, and neither side is prey — the target is always the role.
+            Five hard gates first, then a Fit Score, with the whole interview process up front.
           </p>
-          <p style={{ fontSize: 13, lineHeight: 1.5, margin: '0 0 10px', color: softText }}>
-            <strong>What slows you down in your job search?</strong> Drop your ideas here — every
-            suggestion helps shape the platform we&rsquo;re building together.
+          <p style={{ fontSize: 13, lineHeight: 1.5, margin: '0 0 10px', color: muted }}>
+            Seekers, Talent Hunters, recruiters — what slows you down? Your Work Profile replaces
+            the resume, hunting runs Always Hunting 24/7/365, and seekers are free forever. Vote
+            on what matters, or drop your own idea.
           </p>
           <div
             style={{
               background: tokens.white,
-              border: `1px solid ${cardBorder}`,
+              border: `1px solid ${border}`,
               borderRadius: 10,
               padding: 12,
             }}
@@ -201,7 +199,7 @@ function BoardMock() {
             <button
               type="button"
               style={{
-                background: mockOrange,
+                background: ctaOrange,
                 color: tokens.white,
                 border: 'none',
                 borderRadius: 8,
@@ -215,14 +213,19 @@ function BoardMock() {
               Submit Idea
             </button>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-              {existingTags.map((tag) => (
-                <span key={tag} style={chip(false)}>
+              {tags.map((tag) => (
+                <span
+                  key={tag}
+                  style={{
+                    fontSize: 11,
+                    background: creamBg,
+                    border: `1px solid ${primary}`,
+                    color: headerSage,
+                    borderRadius: 999,
+                    padding: '3px 9px',
+                  }}
+                >
                   {tag}
-                </span>
-              ))}
-              {newTags.map((tag) => (
-                <span key={tag} style={chip(true)}>
-                  + {tag}
                 </span>
               ))}
             </div>
@@ -235,7 +238,7 @@ function BoardMock() {
               key={post.title}
               style={{
                 background: tokens.white,
-                border: `1px solid ${cardBorder}`,
+                border: `1px solid ${border}`,
                 borderRadius: 10,
                 padding: 12,
                 marginBottom: 10,
@@ -244,13 +247,13 @@ function BoardMock() {
               }}
             >
               <div style={{ textAlign: 'center', minWidth: 44 }}>
-                <div style={{ color: mockOrange, fontSize: 15 }}>▲</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: mockSage }}>{post.votes}</div>
-                <div style={{ fontSize: 10, color: faintText }}>Vote</div>
+                <div style={{ color: amber, fontSize: 15 }}>▲</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: primary }}>{post.votes}</div>
+                <div style={{ fontSize: 10, color: muted }}>Vote</div>
               </div>
               <div>
                 <h3 style={{ fontSize: 14, margin: '0 0 4px', lineHeight: 1.35 }}>{post.title}</h3>
-                <p style={{ fontSize: 12, margin: '0 0 6px', color: softText }}>{post.body}</p>
+                <p style={{ fontSize: 12, margin: '0 0 6px', color: muted }}>{post.body}</p>
                 <span
                   style={{
                     fontSize: 10,
@@ -264,7 +267,7 @@ function BoardMock() {
                 >
                   {post.status}
                 </span>{' '}
-                <span style={{ fontSize: 11, color: faintText }}>{post.meta}</span>
+                <span style={{ fontSize: 11, color: muted }}>{post.meta}</span>
               </div>
             </article>
           ))}
@@ -275,22 +278,22 @@ function BoardMock() {
         style={{
           padding: '12px 14px',
           background: tokens.white,
-          borderTop: `1px solid ${cardBorder}`,
+          borderTop: `1px solid ${border}`,
           fontSize: 12.5,
           lineHeight: 1.65,
-          color: '#33422F',
+          color: text,
         }}
       >
         <strong>Setup Being Approved:</strong>
         <br />
-        <strong style={{ color: '#3F612F' }}>KEEP</strong> title, welcome wording, logo, 10 tags,
-        public board + open sign-ups + ATOM feed
+        <strong style={{ color: '#92400E' }}>REPLACE</strong> title, welcome copy, and tags to the
+        current JobHunter07 direction — the old community-toolkit direction is gone
         <br />
-        <strong style={{ color: '#9A4D12' }}>ADD</strong> 3 surface tags (Hunt / Bounty / Blog
-        &amp; Book) · sage + burnt-orange custom CSS · seed starter posts · “Feedback” links from
-        Hunt, Bounty, blog, root
+        <strong style={{ color: '#92400E' }}>ADD</strong> custom CSS from the design tokens · seed
+        starter posts with honest statuses · “Feedback” links from root, Hunt, Bounty, and the
+        blog
         <br />
-        <strong style={{ color: '#9A4D12' }}>RUN</strong> Tom triages daily (status + reply),
+        <strong style={{ color: '#92400E' }}>RUN</strong> Tom triages daily (status + reply),
         weekly summary to Brian, monthly export backup · free Fider plan, no spend
       </footer>
     </div>
@@ -300,55 +303,70 @@ function BoardMock() {
 function Guidelines() {
   const wrap: React.CSSProperties = {
     fontFamily: '"DM Sans", system-ui, sans-serif',
-    color: tokens.ink,
+    color: text,
     maxWidth: 760,
     lineHeight: 1.55,
   };
-  const h2: React.CSSProperties = { color: tokens.deepSage, fontSize: 20, margin: '22px 0 6px' };
+  const h2: React.CSSProperties = { color: headerSage, fontSize: 20, margin: '22px 0 6px' };
   return (
     <div style={wrap}>
-      <h1 style={{ fontFamily: 'Georgia, serif', color: tokens.deepSage, marginBottom: 4 }}>
+      <h1 style={{ fontFamily: 'Georgia, serif', color: headerSage, marginBottom: 4 }}>
         Feedback Board — Guidelines
       </h1>
-      <div style={{ width: 44, height: 4, background: tokens.burntOrange, borderRadius: 2 }} />
+      <div style={{ width: 44, height: 4, background: amber, borderRadius: 2 }} />
       <p>
         The board at feedback.jobhunter07.com is third-party Fider. This story is the design
         artifact we test the live board against; the OpenSpec change lives in the planning repo
-        (JobHunter07/plans) because there is no feedback repo.
+        (JobHunter07/plans) because there is no feedback repo. Revised Dec 20 2026: mirror the
+        current JobHunter07 sites — the original community-toolkit direction is gone.
       </p>
 
       <h2 style={h2}>Branding Tokens</h2>
       <p>
-        Lighter sage green header (approved mock #5F7D54; canonical token sage is {tokens.sage} —
-        drift noted, prefer the token in Fider Custom CSS unless Brian picks the exact mock
-        value), burnt-orange primary action (mock #E07A2F; canonical {tokens.burntOrange}), white
-        cards on a sage-tinted ground, dark square compass logo mark + wordmark + site subline —
-        same Hunt logo as every site. Title Case headings, sentence-case body. No blue/purple.
+        Cream background #F3F1EA, white cards, primary sage #4E6D4F with the header distinctly
+        darker than the hero, secondary amber #F59E0B with burnt-orange CTA accents, text #1B1F1A,
+        muted #5C645B, border #E7E5E4. Same logo as Hunt/Bounty: the actual JobHunter07 logo
+        asset (dark-green rounded square, gold/green compass arrow north, crosshair ticks,
+        pine-tree silhouette — public/jobhunter07-logo.png, never a text or SVG-glyph compass) +
+        “JobHunter07” wordmark + “FEEDBACK.JOBHUNTER07.COM” subline. Title Case headings,
+        sentence-case body. Drift vs canonical theme.ts tokens (sage {tokens.sage}, burntOrange{' '}
+        {tokens.burntOrange}, ink {tokens.ink}) is noted in the story source; Custom CSS prefers
+        canonical tokens unless Brian picks the mock values.
+      </p>
+
+      <h2 style={h2}>Copy Direction</h2>
+      <p>
+        One-and-Done Matching inside JobHunter07. Either side hunts, neither is prey, the target is
+        always the role/Need. Seekers hunt roles, Talent Hunters hunt talent, recruiters are Bounty
+        targets — never the enemy. Five hard gates, then a 0–100 Fit Score. Whole interview process
+        up front, 48-hour reply clock, Always Hunting 24/7/365, Work Profile replaces the resume,
+        seekers free forever. Board title “JobHunter07 Feedback”, welcome header “Tell Us What To
+        Build Next”.
       </p>
 
       <h2 style={h2}>Tag Rules</h2>
       <p>
-        Keep the existing 10 tags (Feature Ideas, Bug Reports, Job Tracking, AI Assistance,
-        Automation, Usability / UX, Integrations, Mobile App, Browser Extension, Community &amp;
-        Support) and add 3 surface tags: Hunt (Seekers), Bounty (Talent Hunters), Blog &amp; Book.
-        Every post gets a surface tag plus a type tag where one fits. No coin wording anywhere on
-        the board.
+        Tags mirror the sites: Hunt (Seekers), Bounty (Talent Hunters), One-and-Done Matching,
+        Always Hunting, Skill Training, Blog &amp; Book, Bug Report, Feature Idea. The generic tag
+        set from the first setup is replaced. Every post gets a surface tag plus a type tag where
+        one fits. No coin wording anywhere on the board.
       </p>
 
       <h2 style={h2}>Honest Status Rule</h2>
       <p>
         Feature Truth applies: a post&rsquo;s status matches reality — Open, Planned, In Progress,
         Completed, Declined — never dressed up. Seed posts carry the same honest status as the
-        feature itself, and the Roadmap page is driven by those statuses.
+        feature itself (Skill Training + Leveling is live in Hunt; the 48-hour clock is planned),
+        and the Roadmap page is driven by those statuses.
       </p>
 
       <h2 style={h2}>Triage Rules</h2>
       <p>
         Public board, open sign-ups, ATOM feed on; this Fider version has no moderation-approval
         toggle, so Tom triages daily — status set, a reply on every new post, duplicates merged —
-        with a weekly summary to Brian. Feedback feeds product decisions alongside the surveys,
-        which stay. Monthly Export backup because the board is third-party. Free Fider plan; no
-        spend without Brian&rsquo;s word.
+        with a weekly summary to Brian. Feedback links live on root, Hunt, Bounty, and the blog.
+        Monthly Export backup because the board is third-party. Free Fider plan; no spend without
+        Brian&rsquo;s word.
       </p>
     </div>
   );
@@ -362,7 +380,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Approved mock + guidelines for the third-party Fider feedback board (feedback.jobhunter07.com). Pipeline: mock -> Storybook -> OpenSpec (JobHunter07/plans) -> deploy changes -> publish live. Used on: Feedback board branding, tags, statuses, triage.',
+          'Approved mock + guidelines for the third-party Fider feedback board (feedback.jobhunter07.com), revised Dec 20 2026 to mirror the current JobHunter07 sites. Pipeline: mock -> Storybook -> OpenSpec (JobHunter07/plans) -> deploy changes -> publish live. Used on: Feedback board branding, tags, statuses, triage.',
       },
     },
   },
