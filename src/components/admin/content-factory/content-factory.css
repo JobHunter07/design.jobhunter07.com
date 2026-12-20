@@ -1,0 +1,142 @@
+/* Admin > Content Factory — Storybook design source of truth.
+   Dark slate Admin surface, sage + burnt-orange fire accents.
+   Scoped under .cf so nothing leaks into other stories. */
+.cf { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #e8ede9; background: #0f172a; border-radius: 16px; padding: 20px; box-sizing: border-box; }
+.cf * { box-sizing: border-box; }
+.cf h2, .cf h3, .cf h4 { margin: 0; }
+.cf .cf-sub { color: #94a3b8; font-size: 13px; }
+.cf .cf-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.cf .cf-head h2 { font-size: 22px; letter-spacing: .01em; }
+.cf .cf-live { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #3dff7c; display: inline-flex; gap: 6px; align-items: center; }
+.cf .cf-live i { width: 8px; height: 8px; border-radius: 50%; background: #3dff7c; display: inline-block; }
+
+/* HUD / stat cards + gauges */
+.cf-hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.cf-stat { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; }
+.cf-stat b { font-size: 28px; display: block; }
+.cf-stat span { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.cf-stat em { color: #cbd5e1; font-size: 12.5px; font-style: normal; display: block; margin-top: 4px; }
+.cf-meter { height: 14px; background: #0b1220; border: 1px solid #334155; border-radius: 999px; overflow: hidden; position: relative; }
+.cf-meter-fill { height: 100%; background: linear-gradient(90deg, #7ba05b, #ffb340 75%, #d95d1e); }
+.cf-meter-label { display: flex; justify-content: space-between; font-size: 13px; margin: 10px 0 6px; }
+
+/* Score ring */
+.cf-ring { position: relative; width: 34px; height: 34px; flex: none; display: inline-block; }
+.cf-ring svg { transform: rotate(-90deg); }
+.cf-ring circle { fill: none; stroke-width: 3.5; }
+.cf-ring .track { stroke: #334155; }
+.cf-ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; }
+.cf-score-none { font-size: 11px; font-weight: 800; color: #94a3b8; border: 1px dashed #475569; border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+
+/* Board lanes + stage cards */
+.cf-lanes { display: grid; grid-template-columns: repeat(8, minmax(168px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.cf-lane { background: #16213a; border: 1px solid #334155; border-radius: 12px; padding: 10px; min-height: 180px; }
+.cf-lane-toplight { height: 4px; border-radius: 999px; margin-bottom: 10px; }
+.cf-lane-head { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+.cf-lane-num { background: #0b1220; border: 1px solid #475569; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: none; }
+.cf-lane-name { font-weight: 800; font-size: 13.5px; line-height: 1.15; }
+.cf-lane-name em { display: block; font-style: normal; font-weight: 500; color: #94a3b8; font-size: 11px; }
+.cf-lane-count { margin-left: auto; font-weight: 900; font-size: 18px; }
+.cf-lane-empty { border: 1px dashed #334155; border-radius: 10px; padding: 18px 8px; text-align: center; color: #64748b; font-size: 12px; }
+.cf-card { background: #f8fafc; color: #17202a; border-radius: 10px; padding: 10px; margin-bottom: 10px; border: 2px solid transparent; text-align: left; width: 100%; font: inherit; cursor: pointer; }
+.cf-card.is-gate-passed { border-color: #3dff7c; }
+.cf-card.is-selected { border-color: #d95d1e; outline: 2px solid #ffb340; }
+.cf-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cf-cat { color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; }
+.cf-card-title { font-weight: 800; font-size: 14px; line-height: 1.25; margin: 8px 0 4px; }
+.cf-card-key { color: #5c645b; font-size: 12px; font-style: italic; }
+.cf-card-foot { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: #64748b; }
+.cf-crew { font-size: 10px; font-weight: 900; letter-spacing: .06em; border-radius: 999px; padding: 3px 8px; text-transform: uppercase; }
+.cf-crew-Muse { background: #d95d1e; color: #fff; }
+.cf-crew-cloudflare { background: #f59e0b; color: #17202a; }
+.cf-working { color: #2f6b4f; font-weight: 800; }
+.cf-hold-chip { display: block; margin-top: 8px; font-size: 11.5px; font-weight: 800; border-radius: 8px; padding: 6px 8px; line-height: 1.3; }
+.cf-hold-parked { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.cf-hold-held { background: #e0e7ff; color: #3730a3; border: 1px solid #818cf8; }
+.cf-check { width: 18px; height: 18px; accent-color: #d95d1e; flex: none; }
+
+/* Worker line / crew */
+.cf-workers { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; margin-bottom: 16px; }
+.cf-worker { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 8px; text-align: center; color: inherit; font: inherit; cursor: pointer; }
+.cf-worker.is-active { border-color: #7ba05b; box-shadow: 0 0 0 1px #7ba05b inset; }
+.cf-worker b { display: block; font-size: 13px; }
+.cf-worker span { color: #94a3b8; font-size: 11px; display: block; margin-top: 2px; }
+.cf-worker .cf-worker-count { font-size: 20px; font-weight: 900; color: #fff; margin-top: 6px; }
+.cf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cf-panel { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
+.cf-panel h3 { font-size: 17px; display: inline-block; margin-left: 8px; }
+.cf-tag { float: right; color: #94a3b8; font-size: 12px; }
+.cf-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13.5px; }
+.cf-rows li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+.cf-chip { background: #0b1220; border: 1px solid #475569; border-radius: 999px; padding: 2px 10px; font-size: 12px; white-space: nowrap; }
+
+/* Console + drawer */
+.cf-console { background: #050b14; border: 1px solid #334155; border-radius: 14px; overflow: hidden; }
+.cf-console-head { display: flex; gap: 10px; align-items: center; padding: 14px 16px; border-bottom: 1px solid #1e293b; }
+.cf-console-log { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; padding: 12px 16px; display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
+.cf-console-line { display: grid; grid-template-columns: 86px 58px 74px 1fr; gap: 10px; }
+.cf-console-ts { color: #64748b; } .cf-console-event { color: #ffb340; font-weight: 700; }
+.cf-drawer { background: #f8fafc; color: #17202a; border-radius: 16px; padding: 20px; max-width: 520px; margin-left: auto; box-shadow: -12px 0 32px rgba(0,0,0,.35); }
+.cf-drawer .cf-sub { color: #5c645b; }
+
+/* Buttons / actions */
+.cf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cf-btn { font: inherit; font-weight: 800; font-size: 13.5px; border-radius: 10px; padding: 10px 14px; border: 1px solid #475569; background: #1e293b; color: #e8ede9; cursor: pointer; white-space: nowrap; }
+.cf-btn-primary { background: #2f6b4f; border-color: #2f6b4f; color: #fff; }
+.cf-btn-fire { background: #d95d1e; border-color: #d95d1e; color: #fff; }
+.cf-btn-danger { background: transparent; border-color: #b3261e; color: #fca5a5; }
+.cf-btn:disabled { opacity: .45; cursor: not-allowed; }
+.cf-drawer .cf-btn { background: #fff; color: #17202a; border-color: #cbd5e1; }
+.cf-drawer .cf-btn-primary { background: #2f6b4f; color: #fff; }
+
+/* Parked review v4 — segmented tabs: four equal quarters, one line each */
+.cf-review { background: #0f172a; }
+.cf-review-head { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.cf-review-title { font-size: 24px; line-height: 1.15; max-width: 760px; }
+.cf-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #1e293b; border: 1px solid #475569; border-radius: 14px; padding: 4px; gap: 4px; margin: 16px 0; }
+.cf-tab { font: inherit; border: 0; border-radius: 10px; background: transparent; color: #cbd5e1; padding: 10px 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.cf-tab b { display: block; font-size: 15px; white-space: nowrap; }
+.cf-tab span { display: block; font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-tab.is-active { background: #020617; color: #fff; box-shadow: 0 0 0 1px #7ba05b inset; }
+.cf-tab.is-active span { color: #a7c48a; }
+
+/* Full-post preview: scrollable, nothing truncated */
+.cf-preview-scroll { background: #fbfaf6; color: #1b1f1a; border-radius: 14px; max-height: 640px; overflow-y: auto; position: relative; }
+.cf-preview-banner { position: sticky; top: 0; z-index: 2; background: #92400e; color: #fff; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; font-size: 12px; padding: 8px 16px; display: flex; justify-content: space-between; }
+.cf-article { max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; font-size: 16.5px; line-height: 1.65; }
+.cf-article h1 { font-size: 34px; line-height: 1.12; margin: 8px 0; }
+.cf-article h2 { font-size: 24px; margin: 30px 0 8px; }
+.cf-article .byline { color: #5c645b; font-size: 13.5px; }
+.cf-callout { background: #eef4e8; border-left: 5px solid #7ba05b; border-radius: 10px; padding: 14px 16px; margin: 18px 0; }
+.cf-keytakeaway { background: #17202a; color: #fff; border-radius: 12px; padding: 16px; margin: 18px 0; }
+.cf-pullquote { font-size: 22px; line-height: 1.35; border-left: 5px solid #d95d1e; padding-left: 16px; margin: 22px 0; font-weight: 700; }
+.cf-statrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+.cf-statrow div { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 12px; text-align: center; }
+.cf-statrow b { font-size: 24px; display: block; }
+.cf-missing { background: #fef3c7; border: 2px dashed #d97706; color: #78350f; border-radius: 12px; padding: 16px; margin: 18px 0; font-weight: 700; }
+.cf-missing small { display: block; font-weight: 500; margin-top: 4px; }
+.cf-mark { background: #fde68a; border-bottom: 3px solid #d97706; padding: 0 2px; border-radius: 3px; }
+.cf-mark sup { font-weight: 900; color: #92400e; }
+.cf-endmark { text-align: center; color: #5c645b; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; border-top: 2px solid #e7e5e4; padding-top: 18px; margin-top: 30px; }
+.cf-faq { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 16px; margin: 18px 0; }
+
+/* Hold notes / history / markdown */
+.cf-notes { display: grid; gap: 10px; }
+.cf-note { background: #1e293b; border: 1px solid #475569; border-left: 6px solid #f59e0b; border-radius: 12px; padding: 14px 16px; }
+.cf-note-blocks-publish { border-left-color: #b3261e; background: #2a1620; }
+.cf-note-held { border-left-color: #818cf8; background: #1b1f3a; }
+.cf-note b { font-size: 15px; } .cf-note p { margin: 6px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+.cf-note-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f59e0b; color: #17202a; font-weight: 900; margin-right: 8px; }
+.cf-history { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cf-history td, .cf-history th { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: left; vertical-align: top; }
+.cf-md { background: #050b14; border: 1px solid #334155; border-radius: 12px; padding: 16px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; max-height: 640px; overflow-y: auto; }
+.cf-refusal { background: #2a1620; border: 1px solid #b3261e; border-radius: 12px; padding: 14px 16px; margin-top: 14px; font-size: 14px; line-height: 1.55; }
+
+/* Bulk bar */
+.cf-bulk { position: sticky; bottom: 12px; background: #020617; border: 1px solid #7ba05b; border-radius: 14px; padding: 12px 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+.cf-bulk b { margin-right: 4px; }
+@media (max-width: 900px) {
+  .cf-hud, .cf-two { grid-template-columns: 1fr 1fr; }
+  .cf-workers { grid-template-columns: repeat(3, 1fr); }
+  .cf-tab b { font-size: 13px; } .cf-tab span { display: none; }
+}
