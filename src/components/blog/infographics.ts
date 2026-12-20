@@ -1,4 +1,5 @@
-// @ts-nocheck — mirrored from blog src/lib/infographics.mjs (QA #21); keep in sync.
+// Mirrored from blog src/lib/infographics.mjs (QA #21); keep in sync.
+type Spec = { type?: string; title?: string; subtitle?: string; data?: string; old?: string; new?: string; score?: string };
 // QA #21 infographic-first inlines (Brian 2026-12-20): code-generated SVG
 // templates. Data in -> SVG out, zero neurons, unique because the data is.
 // Flux is reserved for the hero photo (1/post); data-shaped inline visuals
@@ -6,13 +7,13 @@
 // Blog > Infographics. Keep templates in sync with that repo.
 export const INFOGRAPHIC_TYPES = ["bars", "timeline", "gates", "fit", "compare", "share", "hero"];
 const C = { panel: "#1e3a2c", deep: "#142a1f", cream: "#f7f5ee", sage: "#7fc97f", sage2: "#3e7d4e", gold: "#e8c04c", fire: "#e07840", clay: "#c75b1f", muted: "#b9cdbd", line: "#35543f" };
-export const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const T = (x, y, s, size = 28, fill = C.cream, weight = "normal", anchor = "start") =>
+export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const T = (x: number, y: number, s: unknown, size = 28, fill = C.cream, weight = "normal", anchor = "start") =>
   `<text x="${x}" y="${y}" font-family="Georgia, 'Times New Roman', serif" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
-const wrap = (s, n) => { const w = String(s).split(/\s+/); const lines = []; let cur = "";
+const wrap = (s: unknown, n: number) => { const w = String(s).split(/\s+/); const lines: string[] = []; let cur = "";
   for (const word of w) { if ((cur + " " + word).trim().length > n && cur) { lines.push(cur); cur = word; } else cur = (cur + " " + word).trim(); }
   if (cur) lines.push(cur); return lines.slice(0, 3); };
-function frame(title, subtitle, body, h = 630) {
+function frame(title: unknown, subtitle: unknown, body: string, h = 630) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 ${h}" role="img" aria-label="${esc(title)}">`
     + `<rect width="1200" height="${h}" rx="24" fill="${C.panel}"/>`
     + `<rect width="1200" height="10" fill="${C.clay}"/>`
@@ -22,11 +23,11 @@ function frame(title, subtitle, body, h = 630) {
     + T(56, h - 34, "JobHunter07 · One-and-Done Matching", 20, C.muted)
     + `</svg>`;
 }
-const pairs = (data) => String(data || "").split(";").map((p) => p.trim()).filter(Boolean)
+const pairs = (data: unknown): [string, string][] => String(data || "").split(";").map((p) => p.trim()).filter(Boolean)
   .map((p) => { const i = p.lastIndexOf(":"); return i < 0 ? [p, ""] : [p.slice(0, i).trim(), p.slice(i + 1).trim()]; });
-const items = (data) => String(data || "").split("|").map((s) => s.trim()).filter(Boolean);
+const items = (data: unknown): string[] => String(data || "").split("|").map((s) => s.trim()).filter(Boolean);
 
-function bars(spec) {
+function bars(spec: Spec) {
   const rows = pairs(spec.data).slice(0, 5);
   const nums = rows.map((r) => parseFloat(r[1]) || 0);
   const max = Math.max(...nums, 1);
@@ -42,7 +43,7 @@ function bars(spec) {
   b += `<line x1="56" y1="500" x2="1144" y2="500" stroke="${C.line}" stroke-width="3"/>`;
   return frame(spec.title, spec.subtitle, b);
 }
-function timeline(spec) {
+function timeline(spec: Spec) {
   const steps = items(spec.data).slice(0, 4).map((s) => { const i = s.indexOf(":"); return i < 0 ? [s, ""] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; });
   let b = `<line x1="90" y1="330" x2="1110" y2="330" stroke="${C.sage2}" stroke-width="8" stroke-linecap="round"/>`;
   steps.forEach((s, i) => {
@@ -53,7 +54,7 @@ function timeline(spec) {
   });
   return frame(spec.title, spec.subtitle, b);
 }
-function gates(spec) {
+function gates(spec: Spec) {
   const g = items(spec.data).slice(0, 5);
   const bw = (1088 - (g.length - 1) * 28) / Math.max(g.length, 1);
   let b = "";
@@ -67,8 +68,8 @@ function gates(spec) {
   b += T(600, 530, "All five pass, or there is no match.", 27, C.gold, "bold", "middle");
   return frame(spec.title || "Five Hard Gates Run First", spec.subtitle, b);
 }
-function fit(spec) {
-  const score = Math.max(0, Math.min(100, parseFloat(spec.score) || 0));
+function fit(spec: Spec) {
+  const score = Math.max(0, Math.min(100, parseFloat(spec.score || '') || 0));
   const rows = pairs(spec.data).slice(0, 5);
   const r = 128, circ = 2 * Math.PI * r, dash = (score / 100) * circ;
   let b = `<circle cx="270" cy="360" r="${r}" fill="none" stroke="${C.line}" stroke-width="34"/>`
@@ -83,7 +84,7 @@ function fit(spec) {
   });
   return frame(spec.title || "Fit Score Breakdown", spec.subtitle, b);
 }
-function compare(spec) {
+function compare(spec: Spec) {
   const oldRows = items(spec.old).slice(0, 5), newRows = items(spec.new).slice(0, 5);
   let b = `<rect x="56" y="160" width="520" height="390" rx="20" fill="#2a2018"/><rect x="624" y="160" width="520" height="390" rx="20" fill="${C.deep}" stroke="${C.sage2}" stroke-width="3"/>`;
   b += T(316, 222, "OLD WAY", 30, C.fire, "bold", "middle") + T(884, 222, "HUNT WAY", 30, C.sage, "bold", "middle");
@@ -91,7 +92,7 @@ function compare(spec) {
   newRows.forEach((r, i) => { b += T(664, 292 + i * 56, "✓", 27, C.sage, "bold") + T(704, 292 + i * 56, r.slice(0, 34), 24, C.cream); });
   return frame(spec.title || "Old Way Vs Hunt Way", spec.subtitle, b);
 }
-function share(spec) {
+function share(spec: Spec) {
   let b = `<circle cx="1020" cy="150" r="210" fill="${C.sage2}" opacity="0.35"/><circle cx="1020" cy="150" r="120" fill="none" stroke="${C.gold}" stroke-width="4" opacity="0.7"/>`;
   b += T(1020, 168, "🧭", 72, C.cream, "normal", "middle");
   wrap(spec.data || spec.title, 30).forEach((l, i) => { b += T(70, 250 + i * 68, l, 56, C.cream, "bold"); });
@@ -99,7 +100,7 @@ function share(spec) {
   b += `<rect x="70" y="530" width="150" height="8" fill="${C.clay}"/>`;
   return frame("JobHunter07", "", b);
 }
-function hero(spec) {
+function hero(spec: Spec) {
   let b = `<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4a3c"/><stop offset="0.65" stop-color="#1e3a2c"/><stop offset="1" stop-color="#7a3c14"/></linearGradient></defs>`
     + `<rect width="1200" height="630" fill="url(#hg)"/>`
     + `<polygon points="0,630 340,300 560,470 820,240 1200,520 1200,630" fill="#142a1f" opacity="0.75"/>`
@@ -112,16 +113,16 @@ function hero(spec) {
   b += T(70, 580, "JobHunter07 · One-and-Done Matching", 22, C.muted);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="${esc(spec.title)}">${b}</svg>`;
 }
-export function renderInfographic(spec = {}) {
-  const type = INFOGRAPHIC_TYPES.includes(spec.type) ? spec.type : "bars";
-  return { bars, timeline, gates, fit, compare, share, hero }[type](spec);
+export function renderInfographic(spec: Spec = {}) {
+  const type: string = spec.type && INFOGRAPHIC_TYPES.includes(spec.type) ? spec.type : "bars";
+  return ({ bars, timeline, gates, fit, compare, share, hero } as Record<string, (s: Spec) => string>)[type](spec);
 }
-export function validateInfographic(spec = {}) {
-  const errors = [];
-  if (!INFOGRAPHIC_TYPES.includes(spec.type)) errors.push(`unknown infographic type "${spec.type}"`);
+export function validateInfographic(spec: Spec = {}) {
+  const errors: string[] = [];
+  if (!INFOGRAPHIC_TYPES.includes(spec.type || '')) errors.push(`unknown infographic type "${spec.type}"`);
   if (!String(spec.title || "").trim()) errors.push("infographic needs a title");
   if (spec.type === "compare") { if (!items(spec.old).length || !items(spec.new).length) errors.push("compare needs old and new rows"); }
-  else if (spec.type === "fit") { if (!(parseFloat(spec.score) >= 0)) errors.push("fit needs a numeric score"); }
+  else if (spec.type === "fit") { if (!(parseFloat(spec.score || '') >= 0)) errors.push("fit needs a numeric score"); }
   else if (!String(spec.data || "").trim()) errors.push(`${spec.type} needs data`);
   return errors;
 }
