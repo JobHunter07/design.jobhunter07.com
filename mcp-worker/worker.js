@@ -23,7 +23,7 @@ Title Case headings, sentence-case body; one thing per screen (assume bad ADD, U
 white Hunt cards not cream; "Skills needed" not "Gaps"; same Hunt compass logo every site.
 Hero Standard (Blog > Infographics): code-generated heroes primary, 1600x1000, gradient sage,
 category pill top-left, accent rule, title left Georgia bold <=3 lines, JOBHUNTER07 label letter-spaced,
-motif right (21-motif library); infographic-first inlines (>=2 data infographics), flux human photo
+motif right (23-motif library); infographic-first inlines (>=2 data infographics), flux human photo
 only where a face earns it. Palette: Deep Sage #1E3A2C, Sage #446B54, Burnt Orange #E86A2C,
 Clay #B96A32, Gold #E9B44C, Cream #F7F1E3.
 Voice: Brian/editorial only publicly; never reveal internal content-production process;
