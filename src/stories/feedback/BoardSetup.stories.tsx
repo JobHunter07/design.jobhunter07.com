@@ -76,18 +76,18 @@ const posts: Post[] = [
     votes: '–',
     title: '48-Hour Reply Clock — No More Ghosting',
     body: 'The whole interview process stated up front, and a reply inside 48 hours. Either side hunts, neither is prey.',
-    status: 'PLANNED',
-    statusBg: '#FEF3C7',
-    statusColor: '#92400E',
+    status: 'IN PROGRESS',
+    statusBg: '#E3EFDB',
+    statusColor: '#3F612F',
     meta: 'Bounty (Talent Hunters)',
   },
   {
     votes: '–',
     title: 'Skill Training + Leveling — Live In Hunt',
     body: 'Close the gap before you need the job. Tell us which skills and sources to add next.',
-    status: 'OPEN',
-    statusBg: '#E8EDF5',
-    statusColor: '#3C4A63',
+    status: 'LIVE',
+    statusBg: '#4E6D4F',
+    statusColor: '#FFFFFF',
     meta: 'Skill Training',
   },
 ];
@@ -355,9 +355,10 @@ function Guidelines() {
       <h2 style={h2}>Honest Status Rule</h2>
       <p>
         Feature Truth applies: a post&rsquo;s status matches reality — Open, Planned, In Progress,
-        Completed, Declined — never dressed up. Seed posts carry the same honest status as the
-        feature itself (Skill Training + Leveling is live in Hunt; the 48-hour clock is planned),
-        and the Roadmap page is driven by those statuses.
+        Live, Completed, Declined — never dressed up. Seed posts carry the same honest status as
+        the feature itself (One-and-Done Matching, Always Hunting, and the 48-hour reply clock are
+        in progress; Skill Training + Leveling is live in Hunt), and the Roadmap page is driven by
+        those statuses.
       </p>
 
       <h2 style={h2}>Triage Rules</h2>
