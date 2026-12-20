@@ -1,0 +1,2 @@
+- [x] Templates + stories
+- [ ] Live verify
