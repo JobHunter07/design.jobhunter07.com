@@ -135,18 +135,59 @@ export function LiveBoard({ items = BOARD_ITEMS, counts = BOARD_COUNTS, selectab
   );
 }
 
-/** Twin-crew panels + neuron fuel gauge, as live in Admin. */
-export function CrewPanels({ neuronPct = 38 }: { neuronPct?: number }) {
+export type GeminiCrewState = {
+  callsToday?: number; dailyCallCap?: number; tokensToday?: number;
+  lastCall?: { label: string; ok: boolean; detail?: string } | null;
+};
+
+/** Gemini Crew panel (QA #20): worker-direct free-tier text overflow. */
+export function GeminiCrewPanel({ callsToday = 0, dailyCallCap = 40, tokensToday = 0, lastCall = null }: GeminiCrewState) {
+  const pct = Math.min(100, Math.round((callsToday / dailyCallCap) * 100));
+  const capReached = callsToday >= dailyCallCap;
+  return (
+    <section className="cf-panel" aria-label="Gemini Crew">
+      <span className="cf-crew cf-crew-gemini">Gemini</span><h3>Gemini Crew</h3>
+      <span className="cf-tag">Worker-direct · text overflow</span>
+      <ul className="cf-rows">
+        <li><span>Editor / Research Model</span><span className="cf-chip">gemini-3.5-flash-lite</span></li>
+        <li><span>Roles</span><span className="cf-chip">Editor + Research + Overflow</span></li>
+        <li><span>Scheduled Runs</span><span className="cf-chip">armed</span></li>
+        <li><span>Calls Today</span><span className="cf-chip">{callsToday} / {dailyCallCap} calls</span></li>
+        <li><span>Tokens Today</span><span className="cf-chip">{tokensToday.toLocaleString()}</span></li>
+        <li><span>Quota Reset</span><span className="cf-chip">midnight Pacific</span></li>
+        <li><span>Pace Contribution</span><span className="cf-chip">3 → 5 posts/day</span></li>
+        <li><span>Last Call</span><span className="cf-chip">{lastCall ? `${lastCall.label} · ${lastCall.ok ? "ok" : "failed"}` : "none yet"}</span></li>
+      </ul>
+      <div className="cf-meter-label">
+        <span>{capReached ? "Gemini Call Cap Reached" : "Gemini Calls Today"}</span>
+        <b>{callsToday} / {dailyCallCap} · {pct}%</b>
+      </div>
+      <div className="cf-meter" role="img" aria-label={`${pct}% of daily Gemini call cap used`}>
+        <div className={`cf-meter-fill${capReached ? " is-cap" : ""}`} style={{ width: `${pct}%` }} />
+      </div>
+      <p className="cf-sub">
+        {lastCall?.detail ? `${lastCall.detail} ` : ""}
+        Free-tier text only, called directly by the factory Worker — editor/research
+        text spends no neurons, guard-blocked calls overflow here instead of pausing.
+        Self-cap keeps us far under free quota; a 429 stops Gemini for the run, never
+        a retry loop, never billed. Images stay Cloudflare.
+      </p>
+    </section>
+  );
+}
+
+/** Three-crew panels + neuron fuel gauge, as live in Admin. */
+export function CrewPanels({ neuronPct = 38, gemini }: { neuronPct?: number; gemini?: GeminiCrewState }) {
   return (
     <div className="cf">
-      <div className="cf-two">
+      <div className="cf-three">
         <section className="cf-panel" aria-label="Muse Crew">
           <span className="cf-crew cf-crew-Muse">Muse</span><h3>Muse Crew</h3>
           <span className="cf-tag">Release train owner</span>
           <ul className="cf-rows">
-            <li><span>Researcher + Writer</span><span className="cf-chip">every 4 hours</span></li>
-            <li><span>Editor + SEO + Approver</span><span className="cf-chip">every 6 hours, offset</span></li>
-            <li><span>Publisher</span><span className="cf-chip">9:07 AM / 1:07 PM / 6:07 PM ET</span></li>
+            <li><span>Researcher + Writer</span><span className="cf-chip">every 3 hours</span></li>
+            <li><span>Editor + SEO + Approver</span><span className="cf-chip">every 3 hours, +1h offset</span></li>
+            <li><span>Publisher</span><span className="cf-chip">crank sweep every 3 hours at :07 ET</span></li>
             <li><span>Post Editor + Follow-Upper</span><span className="cf-chip">daily evening</span></li>
             <li><span>Lessons Learned</span><span className="cf-chip">Mondays, with analytics</span></li>
           </ul>
@@ -155,16 +196,18 @@ export function CrewPanels({ neuronPct = 38 }: { neuronPct?: number }) {
           <span className="cf-crew cf-crew-cloudflare">Cloudflare</span><h3>Cloudflare Crew</h3>
           <span className="cf-tag">Workers AI · backup publisher</span>
           <ul className="cf-rows">
-            <li><span>Writer / Editor Model</span><span className="cf-chip">llama-3.3-70b (example)</span></li>
+            <li><span>Writer / Editor Model</span><span className="cf-chip">llama-3.3-70b-instruct-fp8-fast</span></li>
+            <li><span>Researcher Model</span><span className="cf-chip">llama-3.1-8b-instruct-fp8-fast</span></li>
             <li><span>Scheduled Runs</span><span className="cf-chip">armed</span></li>
-            <li><span>Runs Today</span><span className="cf-chip">14 (example)</span></li>
+            <li><span>Runs Today</span><span className="cf-chip">6 (example)</span></li>
           </ul>
           <div className="cf-meter-label"><span>Neuron Budget Today</span><b>{neuronPct}% of guard</b></div>
           <div className="cf-meter" role="img" aria-label={`${neuronPct}% of daily neuron guard used`}>
             <div className="cf-meter-fill" style={{ width: `${neuronPct}%` }} />
           </div>
-          <p className="cf-sub">Free pool 10,000 neurons a day; the crew stops itself at the guard so creation stays free.</p>
+          <p className="cf-sub">Free pool 10,000 neurons a day; images capped 4,400, crew reserve 3,600, guard 8,000 — creation stays free.</p>
         </section>
+        <GeminiCrewPanel {...gemini} />
       </div>
     </div>
   );
