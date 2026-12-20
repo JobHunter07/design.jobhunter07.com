@@ -369,6 +369,17 @@ function Guidelines() {
         Monthly Export backup because the board is third-party. Free Fider plan; no spend without
         Brian&rsquo;s word.
       </p>
+
+      <h2 style={h2}>Polish Round 2 Rules</h2>
+      <p>
+        Header is full-bleed dark sage with no white margins; only the active nav tab carries the
+        amber underline — no stray underlines. Logo at 44px with the FEEDBACK.JOBHUNTER07.COM
+        subline, actual brand master only. Welcome copy sits in a sage hero card with the
+        One-and-Done kicker. The submit plus is burnt orange; no Fider-default blue anywhere. The
+        Filter/Sort bar is white with Search fully inside — never paint it header sage (round 1
+        broad selectors did). Started pills are sage; tag dots are sage/fire only. Fider limits
+        kept honest: vote stays bottom-left on cards and Roadmap is Pro-gated on the free plan.
+      </p>
     </div>
   );
 }
@@ -396,4 +407,326 @@ export const Mock: StoryObj<typeof meta> = {
 export const Rules: StoryObj<typeof meta> = {
   name: 'Guidelines',
   render: () => <Guidelines />,
+};
+
+// Polish Round 2 (Brian approved mock-v4-polish.html Dec 20 2026 5:37 PM EST
+// after iPad review "needs work"). Renders the approved mock in Fider's
+// real layout; live board CSS deploy + re-shoot + E2E follow this story.
+
+const polish = {
+  cream: '#F3F1EA',
+  headerSage: '#33513A',
+  amber: '#F59E0B',
+  sage: '#446B54',
+  fire: '#E86A2C',
+  ink: '#22301F',
+  border: '#E7E2D4',
+  heroBg: '#e6ecdd',
+  heroBorder: '#c3d2b6',
+  kicker: '#b45309',
+  muted: '#5C645B',
+  pillBg: '#e3efdb',
+  pillBorder: '#a9c493',
+} as const;
+
+function PolishCard(props: {
+  title: string;
+  body: string;
+  tags: { label: string; fire?: boolean }[];
+}) {
+  return (
+    <article
+      style={{
+        background: '#fff',
+        border: `1px solid ${polish.border}`,
+        borderRadius: 16,
+        padding: 22,
+        marginBottom: 16,
+        boxShadow: '0 1px 4px rgba(34,48,31,.07)',
+      }}
+    >
+      <h3 style={{ margin: '0 0 10px', fontSize: 19 }}>{props.title}</h3>
+      <p style={{ margin: '0 0 16px', lineHeight: 1.6, color: '#3c463a' }}>{props.body}</p>
+      {props.tags.map((tag) => (
+        <span
+          key={tag.label}
+          style={{ fontSize: 13, color: polish.sage, fontWeight: 600, marginRight: 18 }}
+        >
+          <i
+            style={{
+              display: 'inline-block',
+              width: 9,
+              height: 9,
+              borderRadius: '50%',
+              background: tag.fire ? polish.fire : polish.sage,
+              marginRight: 6,
+            }}
+          />
+          {tag.label}
+        </span>
+      ))}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginTop: 18,
+        }}
+      >
+        <span>
+          <b style={{ fontSize: 20, color: polish.sage }}>1</b>{' '}
+          <span style={{ color: polish.muted }}>Vote</span>
+        </span>
+        <span
+          style={{
+            background: polish.pillBg,
+            color: polish.headerSage,
+            border: `1px solid ${polish.pillBorder}`,
+            fontWeight: 800,
+            fontSize: 12.5,
+            borderRadius: 999,
+            padding: '5px 14px',
+          }}
+        >
+          Started
+        </span>
+      </div>
+    </article>
+  );
+}
+
+function FeedbackPolishRound2() {
+  return (
+    <div
+      style={{
+        margin: 0,
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        background: polish.cream,
+        color: polish.ink,
+        minHeight: '100vh',
+      }}
+    >
+      {/* Full-bleed header: no white margins, no stray underlines — active tab only */}
+      <header
+        style={{
+          background: polish.headerSage,
+          color: '#fff',
+          borderBottom: `4px solid ${polish.amber}`,
+          padding: '12px 28px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14,
+        }}
+      >
+        <img
+          src="/jobhunter07-logo.png"
+          alt="JobHunter07 logo"
+          style={{ width: 44, height: 44, borderRadius: 10 }}
+        />
+        <div>
+          <b style={{ fontSize: 21, display: 'block', lineHeight: 1.1 }}>JobHunter07 Feedback</b>
+          <small style={{ fontSize: 10, letterSpacing: '.18em', opacity: 0.85, fontWeight: 700 }}>
+            FEEDBACK.JOBHUNTER07.COM
+          </small>
+        </div>
+        <nav style={{ marginLeft: 28, display: 'flex', gap: 22, fontSize: 15 }}>
+          <span
+            style={{ borderBottom: `3px solid ${polish.amber}`, paddingBottom: 4, fontWeight: 700 }}
+          >
+            All Feedback
+          </span>
+          <span>Roadmap</span>
+        </nav>
+        <div
+          style={{
+            marginLeft: 'auto',
+            display: 'flex',
+            gap: 18,
+            alignItems: 'center',
+            fontSize: 18,
+          }}
+        >
+          <span
+            style={{
+              background: polish.fire,
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              display: 'grid',
+              placeItems: 'center',
+              fontSize: 13,
+              fontWeight: 800,
+            }}
+          >
+            BD
+          </span>
+        </div>
+      </header>
+
+      <main
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '360px 1fr',
+          gap: 28,
+          maxWidth: 1240,
+          margin: '0 auto',
+          padding: 28,
+        }}
+      >
+        {/* Sage hero card with kicker around the welcome copy */}
+        <section
+          style={{
+            background: polish.heroBg,
+            border: `1px solid ${polish.heroBorder}`,
+            borderRadius: 16,
+            padding: 22,
+            height: 'fit-content',
+          }}
+        >
+          <div
+            style={{
+              fontSize: 10.5,
+              fontWeight: 800,
+              letterSpacing: '.16em',
+              color: polish.kicker,
+            }}
+          >
+            ONE-AND-DONE MATCHING · EITHER SIDE HUNTS, NEITHER IS PREY
+          </div>
+          <h1 style={{ fontSize: 34, lineHeight: 1.12, margin: '8px 0 14px' }}>
+            Tell Us What To Build Next
+          </h1>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: '#33422f' }}>
+            Seekers hunt roles. Talent Hunters hunt talent. The target is always the role — never
+            a person.
+          </p>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: '#33422f' }}>
+            One-and-Done Matching: five hard gates first (Pay, Remote, Contract Shape, Work
+            Authorization, Availability), then a 0–100 Fit Score. The whole interview process up
+            front, a 48-hour reply clock, and Always Hunting behind the scenes while you work and
+            sleep.
+          </p>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: '#33422f' }}>
+            Vote on what matters most, or drop your own idea. Seekers are free forever — and
+            recruiters, you&apos;re invited too: you&apos;re Bounty targets, never the enemy.
+          </p>
+        </section>
+
+        <section>
+          <div
+            style={{
+              background: '#fff',
+              border: `1px solid ${polish.border}`,
+              borderRadius: 16,
+              padding: '18px 22px',
+              display: 'flex',
+              gap: 16,
+              alignItems: 'center',
+              boxShadow: '0 1px 4px rgba(34,48,31,.07)',
+              fontSize: 17,
+              color: polish.muted,
+            }}
+          >
+            <span
+              style={{
+                width: 38,
+                height: 38,
+                border: `3px solid ${polish.fire}`,
+                color: polish.fire,
+                borderRadius: '50%',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 24,
+                fontWeight: 700,
+                flex: 'none',
+              }}
+            >
+              +
+            </span>
+            Seekers and Talent Hunters — tell us what to build next.
+          </div>
+
+          {/* White Filter/Sort bar, Search fully inside */}
+          <div
+            style={{
+              display: 'flex',
+              gap: 12,
+              alignItems: 'center',
+              margin: '16px 0',
+              background: '#fff',
+              border: `1px solid ${polish.border}`,
+              borderRadius: 12,
+              padding: 8,
+            }}
+          >
+            {['▽ FILTER', 'SORT BY: TRENDING'].map((label) => (
+              <span
+                key={label}
+                style={{
+                  border: `1px solid ${polish.heroBorder}`,
+                  background: '#eef2e8',
+                  color: '#35503a',
+                  borderRadius: 8,
+                  padding: '8px 14px',
+                  fontWeight: 700,
+                  fontSize: 13,
+                  letterSpacing: '.03em',
+                }}
+              >
+                {label}
+              </span>
+            ))}
+            <span
+              style={{
+                marginLeft: 'auto',
+                border: `1px solid ${polish.border}`,
+                borderRadius: 8,
+                padding: '9px 14px',
+                color: '#8a9184',
+                minWidth: 190,
+                background: '#fff',
+              }}
+            >
+              Search
+            </span>
+          </div>
+
+          <PolishCard
+            title="48-Hour Reply Clock — No More Ghosting"
+            body="Every hunt gets an answer on the clock, both sides. Talent Hunters state the whole process up front and reply within 48 hours at every stage; seekers answer on the same clock."
+            tags={[{ label: 'Bounty (Talent Hunters)', fire: true }, { label: 'One-and-Done Matching' }]}
+          />
+          <PolishCard
+            title="Always Hunting — Jobs Lined Up Before You Need Them"
+            body="The worst time to update your skills and hunt is after job loss. JobHunter07 hunts 24/7/365 behind the scenes while you work and sleep, so roles are lined up day one."
+            tags={[{ label: 'Always Hunting' }, { label: 'Hunt (Seekers)' }]}
+          />
+        </section>
+      </main>
+
+      <div
+        style={{
+          maxWidth: 1240,
+          margin: '0 auto 28px',
+          padding: '0 28px',
+          fontSize: 13.5,
+          lineHeight: 1.7,
+          color: '#33422f',
+        }}
+      >
+        <b>Polish round 2 — what changes vs the iPad shot:</b> full-bleed header (no white
+        margins, no stray orange underlines — only the active tab), bigger logo +
+        FEEDBACK.JOBHUNTER07.COM subline, sage hero card with kicker around the welcome copy,
+        orange plus icon, white Filter/Sort bar with Search fully inside, sage Started pills (no
+        blue outline), tag dots only sage/fire. Fider limits kept honest: vote stays bottom-left
+        on cards, Roadmap stays Pro-gated.
+      </div>
+    </div>
+  );
+}
+
+export const PolishRound2: StoryObj<typeof meta> = {
+  name: 'Polish Round 2',
+  parameters: { layout: 'fullscreen' },
+  render: () => <FeedbackPolishRound2 />,
 };
