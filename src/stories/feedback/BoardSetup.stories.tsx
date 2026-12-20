@@ -730,3 +730,224 @@ export const PolishRound2: StoryObj<typeof meta> = {
   parameters: { layout: 'fullscreen' },
   render: () => <FeedbackPolishRound2 />,
 };
+
+// Feedback Links (Brian approved mock 2026-12-20 6:09 PM EST: "Approve —
+// add the Feedback links like the mock, proper process per repo").
+// One consistent link to https://feedback.jobhunter07.com/ on each site, in
+// the nav/footer pattern each site already uses: "Feedback" in the root
+// header nav with the amber underline; "Tell Us What To Build Next →" in
+// the Hunt, Bounty, and blog footers (blog beside Roadmap). Hunt footer
+// only — never inside the wizard. No coin wording on Bounty.
+
+const feedbackUrl = 'https://feedback.jobhunter07.com/';
+
+const links = {
+  cream: '#F3F1EA',
+  ink: '#22301F',
+  muted: '#4a5a44',
+  sage: '#446B54',
+  headerSage: '#33513A',
+  amber: '#F59E0B',
+  fire: '#E86A2C',
+  kicker: '#b45309',
+  cardBorder: '#E7E2D4',
+  footBg: '#eef2e8',
+  footBorder: '#c3d2b6',
+  noteBg: '#e6ecdd',
+} as const;
+
+function LinkCard(props: { site: string; why: string; children: React.ReactNode }) {
+  return (
+    <section
+      style={{
+        background: '#fff',
+        border: `1px solid ${links.cardBorder}`,
+        borderRadius: 16,
+        padding: 20,
+        margin: '0 0 16px',
+        boxShadow: '0 1px 3px rgba(34,48,31,.06)',
+      }}
+    >
+      <div
+        style={{
+          fontSize: 12,
+          fontWeight: 800,
+          letterSpacing: '.12em',
+          textTransform: 'uppercase',
+          color: links.sage,
+          marginBottom: 12,
+        }}
+      >
+        {props.site}
+      </div>
+      {props.children}
+      <p style={{ color: links.muted, fontSize: 14, lineHeight: 1.5, margin: '12px 2px 0' }}>
+        {props.why}
+      </p>
+    </section>
+  );
+}
+
+function FooterBar(props: { items: string[] }) {
+  return (
+    <div
+      style={{
+        background: links.footBg,
+        border: `1px solid ${links.footBorder}`,
+        borderRadius: 10,
+        padding: '14px 18px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        gap: 16,
+        flexWrap: 'wrap',
+        fontSize: 14,
+      }}
+    >
+      {props.items.map((item) => (
+        <span key={item}>{item}</span>
+      ))}
+      <a
+        href={feedbackUrl}
+        style={{ color: links.fire, fontWeight: 800, textDecoration: 'none' }}
+      >
+        Tell Us What To Build Next →
+      </a>
+    </div>
+  );
+}
+
+function FeedbackLinksMock() {
+  return (
+    <div
+      style={{
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        background: links.cream,
+        color: links.ink,
+        padding: '28px 18px 40px',
+        minHeight: '100vh',
+        boxSizing: 'border-box',
+      }}
+    >
+      <div style={{ maxWidth: 860, margin: '0 auto' }}>
+        <div
+          style={{
+            fontSize: 11,
+            fontWeight: 800,
+            letterSpacing: '.16em',
+            color: links.kicker,
+            textTransform: 'uppercase',
+            marginBottom: 10,
+          }}
+        >
+          One-And-Done Matching · Either Side Hunts, Neither Is Prey
+        </div>
+        <h1 style={{ fontSize: 30, margin: '0 0 6px' }}>Tell Us What To Build Next — Everywhere</h1>
+        <p style={{ color: links.muted, lineHeight: 1.5, margin: '0 0 22px' }}>
+          One consistent <b>Feedback</b> link on each site, same words, same place in the
+          nav/footer pattern each site already uses. Every link goes to{' '}
+          <a href={feedbackUrl} style={{ color: links.fire, fontWeight: 700 }}>
+            feedback.jobhunter07.com
+          </a>
+          .
+        </p>
+
+        <LinkCard
+          site="Root · jobhunter07.com — header nav"
+          why="Front door gets it in the main nav, underlined like the board's active tab."
+        >
+          <div
+            style={{
+              background: links.headerSage,
+              borderBottom: `4px solid ${links.amber}`,
+              borderRadius: 10,
+              color: '#fff',
+              padding: '14px 18px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 16,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ fontWeight: 800 }}>
+              JobHunter07
+              <small
+                style={{
+                  display: 'block',
+                  fontSize: 9,
+                  letterSpacing: '.18em',
+                  opacity: 0.85,
+                  marginTop: 2,
+                }}
+              >
+                JOBHUNTER07.COM
+              </small>
+            </div>
+            <nav style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 14 }}>
+              <span style={{ opacity: 0.92 }}>Hunt</span>
+              <span style={{ opacity: 0.92 }}>Bounty</span>
+              <span style={{ opacity: 0.92 }}>Blog</span>
+              <a
+                href={feedbackUrl}
+                style={{
+                  color: '#fff',
+                  fontWeight: 800,
+                  textDecoration: 'none',
+                  boxShadow: `0 3px 0 ${links.amber}`,
+                  paddingBottom: 3,
+                }}
+              >
+                Feedback
+              </a>
+            </nav>
+          </div>
+        </LinkCard>
+
+        <LinkCard
+          site="Hunt · hunt.jobhunter07.com — footer"
+          why="Footer, not the wizard — never interrupts the one-thing-per-screen flow."
+        >
+          <FooterBar items={['Seekers free forever', 'Slack', 'Blog']} />
+        </LinkCard>
+
+        <LinkCard
+          site="Bounty · bounty.jobhunter07.com — footer"
+          why="Same footer treatment as Hunt. No coin wording, nothing else changes."
+        >
+          <FooterBar items={['Talent Hunters', 'Slack', 'Blog']} />
+        </LinkCard>
+
+        <LinkCard
+          site="Blog · blog.jobhunter07.com — footer"
+          why="Sits beside Roadmap, where readers already look for what's next."
+        >
+          <FooterBar items={['Release Notes', 'Roadmap', 'Slack']} />
+        </LinkCard>
+
+        <div
+          style={{
+            background: links.noteBg,
+            border: `1px solid ${links.footBorder}`,
+            borderRadius: 16,
+            padding: '18px 20px',
+            lineHeight: 1.55,
+            fontSize: 14.5,
+          }}
+        >
+          <b>Feedback Links Rules:</b> every link points to https://feedback.jobhunter07.com/.
+          Root header nav says “Feedback” with the amber underline; Hunt, Bounty, and blog footers
+          say “Tell Us What To Build Next →” in burnt orange. Hunt is footer only — never inside
+          the wizard. Blog sits beside Roadmap. No coin wording on Bounty. Proper process per
+          repo: OpenSpec update → Playwright test → deploy → E2E live on each site, Brian&rsquo;s
+          iPad check named separately.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const FeedbackLinks: StoryObj<typeof meta> = {
+  name: 'Feedback Links',
+  parameters: { layout: 'fullscreen' },
+  render: () => <FeedbackLinksMock />,
+};
