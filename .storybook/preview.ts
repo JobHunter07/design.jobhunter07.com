@@ -86,7 +86,7 @@ const preview: Preview = {
   parameters: {
     options: {
       storySort: {
-        order: ['Foundations', 'Shared Components', 'Root', 'Hunt', 'Bounty', 'Blog', 'Admin'],
+        order: ['Foundations', 'Shared Components', 'Root', 'Hunt', 'Bounty', 'Blog', 'Admin', 'Feedback'],
       },
     },
     controls: {
