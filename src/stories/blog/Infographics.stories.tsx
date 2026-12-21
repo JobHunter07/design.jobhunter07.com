@@ -40,7 +40,8 @@ export const HeroStandard: Story = {
       </ul>
       <h3>Motif Rules</h3>
       <ul>
-        <li>Library: graph, compass, clock, rocket, gates, funnel, card, editor, bug, waves, stages, profile, spec, blocks, moon, calc, ledger, ghost, prompt, tags, heat, toll, ruler, mockup, broadcast, repo, lock.</li>
+        <li>Library (35 motifs, code-generated in the blog repo): graph, compass, clock, rocket, gates, funnel, card, editor, bug, waves, stages, profile, spec, blocks, moon, calc, ledger, ghost, prompt, tags, heat, toll, ruler, mockup, broadcast, repo, lock, gauge, dns, crawler, bucket, shield, loop, key, runway.</li>
+        <li>Pick the motif that names the subject: key for passkeys and sessions, runway for a free-tier ceiling, shield for a permission layer, loop for a redirect.</li>
         <li>Geometric shapes only, brand tokens only, no AI text, no stock-photo look.</li>
         <li>Flux human photo optional only where a human scene earns it.</li>
       </ul>
