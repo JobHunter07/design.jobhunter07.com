@@ -46,7 +46,9 @@ why).
   docs live here. An app never invents its own copy of a shared token; it
   imports from the package.
 - **No runtime network calls.** Fonts are self-hosted, icons are a vendored
-  subset, no analytics, no third-party script.
+  subset. Exception (Brian L4, 2026-12-21): Clarity + GA4 tracking
+  (site=design, no PII) via `.storybook/manager-head.html` and
+  `.storybook/preview-head.html`; no other analytics/third-party script.
 - **Pinned dependencies are pinned on purpose.** TypeScript stays on 6.0.x:
   TypeScript 7 makes `typescript-eslint` (pulled in by `eslint-config-next`)
   throw at config load, which kills all linting while `tsc` itself still works,
