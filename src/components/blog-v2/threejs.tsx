@@ -266,3 +266,37 @@ export function InteractiveIndexMainPost({
     </section>
   );
 }
+
+/* Hero generator samples (Brian, Dec 22, 2026): config-driven scenes
+   rendered headless 1600x1000, seeded by post slug, WebP ~50-58K.
+   Generator: hero-gen/hero.mjs (mock stage) — scene, palette, kicker,
+   headline lines, sub, seed, needleDeg. */
+const HERO_SAMPLES = [
+  { src: '/blog-v2/sample-seekers-something-has-to-change.webp', category: 'For Seekers', scene: 'compass', headline: 'Something Has To Change.', alt: 'Brass compass over a gold trail — Something Has To Change.' },
+  { src: '/blog-v2/sample-talent-mystery-pay.webp', category: 'For Talent Hunters', scene: 'trail', headline: 'Mystery Pay Costs You Candidates.', alt: 'Compass and gates on a winding trail — Mystery Pay Costs You Candidates.' },
+  { src: '/blog-v2/sample-hiring-five-gates.webp', category: 'Hiring, Fixed', scene: 'five-gates', headline: 'Five Gates. One Honest Answer.', alt: 'Five gates along a gold trail — Five Gates. One Honest Answer.' },
+  { src: '/blog-v2/sample-building-in-public.webp', category: 'Building JobHunter07', scene: 'scoreboard', headline: 'Building In Public. Honest Numbers.', alt: 'Rising scoreboard bars beside the trail — Building In Public. Honest Numbers.' },
+  { src: '/blog-v2/sample-roadmap-whats-next.webp', category: 'Roadmap', scene: 'book', headline: "What's Next On The Trail.", alt: 'Open book on the trail — What\'s Next On The Trail.' },
+];
+
+export function StaticHeroGenerator() {
+  return (
+    <section className="bv2-three-gen">
+      <h2 className="bv2-three-gen-title">Static Hero Generator — Category Samples</h2>
+      <p className="bv2-meta">
+        One config per post: scene (compass / five-gates / trail / scoreboard / book), category palette,
+        kicker, headline lines, sub, seed = post slug, needle direction. Rendered headless 1600×1000,
+        deterministic by seed, WebP 50–58K, zero JS on the post page. Visual QA gate before ship.
+      </p>
+      <div className="bv2-three-gen-grid">
+        {HERO_SAMPLES.map((s) => (
+          <figure key={s.src} className="bv2-three-static">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.src} alt={s.alt} width={1600} height={1000} loading="lazy" />
+            <figcaption className="bv2-meta">{s.category} · scene {s.scene} · “{s.headline}”</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import React from 'react';
-import { BlogV2Root, InteractiveIndexMainPost, StaticThreeHero } from '../../components/blog-v2';
+import { BlogV2Root, InteractiveIndexMainPost, StaticHeroGenerator, StaticThreeHero } from '../../components/blog-v2';
 import { device } from './viewports';
 
 /* Brian, Dec 21 2026: "static for heros, one interactive for main post on
@@ -43,4 +43,10 @@ export const StaticFallback: Story = {
   name: 'Interactive Index Main Post — Static Fallback (Reduced Motion)',
   ...device('desktop1440'),
   render: () => <BlogV2Root><InteractiveIndexMainPost variant="trail" forceStatic /></BlogV2Root>,
+};
+
+export const StaticHeroGeneratorStory: Story = {
+  name: 'Static Hero Generator — Category Samples',
+  ...device('desktop1440'),
+  render: () => wrap(<StaticHeroGenerator />),
 };
