@@ -109,3 +109,52 @@
   .bv2 .bv2-title-card h1 { font-size: 34px; }
   .bv2 .bv2-footer-grid { grid-template-columns: 1fr; }
 }
+
+/* Three.js: static heroes + one interactive index main post (Dec 21, 2026) */
+.bv2 .bv2-three-static { margin: 0; }
+.bv2 .bv2-three-static img { width: 100%; height: auto; display: block; border-radius: 20px; border: 1px solid var(--bv2-border); }
+.bv2 .bv2-three-static figcaption { margin-top: 10px; }
+.bv2 .bv2-three-hero { position: relative; height: 560px; overflow: hidden; background: var(--bv2-ink); cursor: grab; }
+.bv2 .bv2-three-hero:active { cursor: grabbing; }
+.bv2 .bv2-three-hero canvas, .bv2 .bv2-three-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bv2 .bv2-three-scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(13,32,24,.88), rgba(13,32,24,.45) 48%, rgba(13,32,24,0) 75%); }
+.bv2 .bv2-three-portal .bv2-three-scrim {
+  background: radial-gradient(ellipse at 50% 42%, rgba(13,32,24,0) 30%, rgba(13,32,24,.55) 78%, rgba(13,32,24,.9)); }
+.bv2 .bv2-three-featured { position: absolute; left: 56px; top: 50%; transform: translateY(-50%); max-width: 580px; color: var(--bv2-white); z-index: 2; }
+.bv2 .bv2-three-featured h1 { color: var(--bv2-white); font-size: 58px; line-height: 1.04; margin: 16px 0 14px; }
+.bv2 .bv2-three-featured h1 em { color: var(--bv2-gold); font-style: normal; }
+.bv2 .bv2-three-featured p { font-size: 18px; line-height: 1.5; color: var(--bv2-pale); max-width: 500px; }
+.bv2 .bv2-three-kicker { color: var(--bv2-gold); font-weight: 800; letter-spacing: .22em; font-size: 12px; text-transform: uppercase; margin-bottom: 12px; }
+.bv2 .bv2-three-meta { margin-top: 16px; color: var(--bv2-border); font-size: 14px; font-weight: 700; }
+.bv2 .bv2-three-cta { margin-top: 24px; background: var(--bv2-cta); color: var(--bv2-white); border: 0; border-radius: 999px;
+  padding: 15px 30px; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; min-height: 48px; }
+.bv2 .bv2-three-gates { display: flex; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
+.bv2 .bv2-three-gates span { border: 1px solid rgba(255,255,255,.45); color: var(--bv2-pale); border-radius: 999px;
+  padding: 7px 13px; font-size: 13px; font-weight: 800; background: rgba(13,32,24,.35); transition: all .35s; }
+.bv2 .bv2-three-gates span.lit { background: var(--bv2-gold); color: var(--bv2-ink); border-color: var(--bv2-gold); transform: translateY(-3px); }
+.bv2 .bv2-three-hint { position: absolute; right: 22px; top: 18px; z-index: 3; color: var(--bv2-white);
+  background: rgba(13,32,24,.55); border: 1px solid rgba(255,255,255,.35); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.bv2 .bv2-three-pause { position: absolute; right: 20px; bottom: 20px; z-index: 3; background: rgba(255,255,255,.94);
+  color: var(--bv2-ink); border: 1px solid var(--bv2-border); border-radius: 999px; padding: 10px 18px;
+  font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; min-height: 44px; }
+.bv2 .bv2-three-portal .bv2-three-featured { left: 50%; top: auto; bottom: 22px; transform: translateX(-50%);
+  width: min(860px, 92%); max-width: 860px; text-align: center; background: rgba(255,255,255,.96);
+  color: var(--bv2-title); border: 1px solid var(--bv2-border); border-radius: 24px; padding: 26px 38px 24px; }
+.bv2 .bv2-three-portal .bv2-three-featured h1 { color: var(--bv2-title); font-size: 42px; margin: 12px 0 8px; }
+.bv2 .bv2-three-portal .bv2-three-featured h1 em { color: var(--bv2-cta); }
+.bv2 .bv2-three-portal .bv2-three-featured p { color: var(--bv2-meta); margin: 0 auto; max-width: 640px; font-size: 17px; }
+.bv2 .bv2-three-portal .bv2-three-meta { color: var(--bv2-sage); }
+.bv2 .bv2-three-portal .bv2-three-kicker { color: var(--bv2-cta); }
+.bv2 .bv2-three-portal .bv2-three-gates { justify-content: center; margin-top: 18px; }
+.bv2 .bv2-three-portal .bv2-three-gates span { border-color: var(--bv2-border); color: var(--bv2-sage); background: var(--bv2-pale); }
+.bv2 .bv2-three-portal .bv2-three-gates span.lit { background: var(--bv2-sage); color: var(--bv2-white); border-color: var(--bv2-sage); }
+.bv2 .bv2-three-portal-title { position: absolute; top: 26px; left: 0; right: 0; text-align: center; z-index: 2; color: var(--bv2-white); pointer-events: none; }
+.bv2 .bv2-three-portal-big { font-family: var(--bv2-serif); font-size: 34px; }
+.bv2 .bv2-three-portal-small { letter-spacing: .3em; font-size: 11px; font-weight: 800; color: var(--bv2-gold); text-transform: uppercase; }
+@media (max-width: 1300px) { .bv2 .bv2-three-pause { bottom: 56px; } }
+@media (max-width: 900px) {
+  .bv2 .bv2-three-featured { left: 28px; right: 28px; }
+  .bv2 .bv2-three-featured h1 { font-size: 42px; }
+  .bv2 .bv2-three-hero { height: 540px; }
+}

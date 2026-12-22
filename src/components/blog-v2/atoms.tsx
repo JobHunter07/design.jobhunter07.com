@@ -9,7 +9,7 @@ export function BlogV2Root({ children }: { children: React.ReactNode }) {
     '--bv2-page': c.page, '--bv2-sage': c.sage, '--bv2-sage-dark': c.sageDark,
     '--bv2-ink': c.ink, '--bv2-card': c.card, '--bv2-pale': c.paleSage,
     '--bv2-border': c.border, '--bv2-cta': c.cta, '--bv2-title': c.title,
-    '--bv2-meta': c.meta, '--bv2-lines': c.lines, '--bv2-white': c.white,
+    '--bv2-meta': c.meta, '--bv2-lines': c.lines, '--bv2-white': c.white, '--bv2-gold': c.gold,
     '--bv2-serif': blogV2.font.serif, '--bv2-sans': blogV2.font.sans,
   } as React.CSSProperties;
   return <div className="bv2" style={style}>{children}</div>;

@@ -1,0 +1,268 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+/* Three.js direction decided Dec 21, 2026 (Brian): static renders for
+   heroes, ONE interactive moment on the index main post. Mock/spec only —
+   blog site code untouched until redesign v2 is approved. */
+
+export function StaticThreeHero({ variant = 'compass' }: { variant?: 'compass' | 'gates' }) {
+  const src = variant === 'gates' ? '/blog-v2/three-hero-five-gates.png' : '/blog-v2/three-hero-compass.png';
+  const alt = variant === 'gates'
+    ? 'Five gates along a gold trail, brass compass — Five Gates. One Honest Answer.'
+    : 'Brass compass over a sage trail — Hiring Is Broken. We Write The Fix.';
+  return (
+    <figure className="bv2-three-static">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} width={1600} height={1000} />
+      <figcaption className="bv2-meta">
+        Static Three.js hero · 1600×1000 render · WebP in production · visual QA gate · zero JS on the post page.
+        Pillar/series posts only.
+      </figcaption>
+    </figure>
+  );
+}
+
+const GATE_LABELS = ['1 Pay', '2 Remote', '3 Shape', '4 Authorization', '5 Availability'];
+
+export function InteractiveIndexMainPost({
+  variant = 'trail',
+  forceStatic = false,
+}: {
+  variant?: 'trail' | 'portal';
+  forceStatic?: boolean;
+}) {
+  const heroRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [staticMode] = useState(() => forceStatic || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const [lit, setLit] = useState(-1);
+  const pausedRef = useRef(false);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
+
+  useEffect(() => {
+    if (staticMode) return;
+    let raf = 0;
+    let disposed = false;
+    let cleanup = () => {};
+    const start = async () => {
+      const THREE = await import('three'); // lazy: index-only bundle cost
+      if (disposed || !canvasRef.current || !heroRef.current) return;
+      const hero = heroRef.current;
+      const SAGE = 0x446b54, DARK = 0x17352a, ORANGE = 0xe86a2c, GOLD = 0xe9b44c, CREAM = 0xf7f1e3;
+      const renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1d4033);
+      scene.fog = new THREE.Fog(0x1d4033, 18, 42);
+      const camera = new THREE.PerspectiveCamera(42, 1.6, 0.1, 100);
+      scene.add(new THREE.HemisphereLight(CREAM, DARK, 0.95));
+      const sun = new THREE.DirectionalLight(0xfff2d8, 2.2);
+      sun.position.set(6, 10, 6); sun.castShadow = true; scene.add(sun);
+      const glow = new THREE.PointLight(ORANGE, 7, 14); glow.position.set(4.5, 3.5, 3); scene.add(glow);
+
+      const geo = new THREE.PlaneGeometry(34, 22, 46, 30);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), d = Math.hypot(x - 1, y);
+        pos.setZ(i, Math.max(0, (Math.sin(x * 0.55) + Math.cos(y * 0.7)) * 0.55) * Math.min(1, d / 7)
+          + Math.max(0, Math.abs(y) - 5) * 0.35);
+      }
+      geo.computeVertexNormals();
+      const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x3c6249, flatShading: true, roughness: 1 }));
+      terrain.rotation.x = -Math.PI / 2; terrain.position.y = -0.6; terrain.receiveShadow = true; scene.add(terrain);
+
+      const pts = [[-9, 4.5], [-5, 1.5], [-1.5, 3.2], [1.5, 0.2], [4.2, 1.8], [6.8, -1.2], [9.5, -3.5]]
+        .map(([x, z]) => new THREE.Vector3(x, 0, z));
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const trail = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.16, 10),
+        new THREE.MeshStandardMaterial({ color: GOLD, emissive: 0x8a5a10, emissiveIntensity: 0.55, roughness: 0.4 }));
+      trail.position.y = -0.35; scene.add(trail);
+      for (let i = 0; i <= 24; i++) {
+        const p = curve.getPoint(i / 24);
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12),
+          new THREE.MeshStandardMaterial({ color: CREAM, emissive: 0x665522, emissiveIntensity: 0.4 }));
+        dot.position.set(p.x, -0.12, p.z); scene.add(dot);
+      }
+
+      const gateColors = [SAGE, SAGE, GOLD, SAGE, ORANGE];
+      const gates: { mat: InstanceType<typeof THREE.MeshStandardMaterial>; bar: InstanceType<typeof THREE.Mesh>; t: number }[] = [];
+      for (let g = 0; g < 5; g++) {
+        const t = 0.14 + g * 0.18, p = curve.getPoint(t), tan = curve.getTangent(t);
+        const gate = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: gateColors[g], roughness: 0.5, metalness: 0.25, emissive: gateColors[g], emissiveIntensity: 0.08 });
+        for (const s of [-1, 1]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.5, 0.22), mat);
+          post.position.set(s * 1.05, 0.75, 0); post.castShadow = true; gate.add(post);
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16),
+            new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.7, roughness: 0.3 }));
+          cap.position.set(s * 1.05, 2.08, 0); gate.add(cap);
+        }
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.22, 0.22), mat);
+        bar.position.y = 1.95; bar.castShadow = true; gate.add(bar);
+        gate.position.set(p.x, 0, p.z); gate.rotation.y = Math.atan2(tan.x, tan.z);
+        scene.add(gate); gates.push({ mat, bar, t });
+      }
+
+      const traveler = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: ORANGE, emissiveIntensity: 1.6, roughness: 0.3 }));
+      scene.add(traveler);
+      const travelerLight = new THREE.PointLight(ORANGE, 5, 7); scene.add(travelerLight);
+
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const leafMats = [0x2e5240, 0x3c6249, SAGE].map((c) =>
+        new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: 1 }));
+      for (let i = 0; i < 46; i++) {
+        const x = -13 + rnd() * 26, z = -8 + rnd() * 13;
+        if (pts.some((p) => Math.hypot(p.x - x, p.z - z) < 2.3)) continue;
+        if (z > 1.2 && x > -3.5 && x < 8) continue;
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.6, 8),
+          new THREE.MeshStandardMaterial({ color: 0x5a4230, roughness: 1 }));
+        trunk.position.y = 0.3; tree.add(trunk);
+        for (let k = 0; k < 3; k++) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75 - k * 0.18, 1.1, 8), leafMats[i % 3]);
+          cone.position.y = 0.95 + k * 0.55; cone.castShadow = true; tree.add(cone);
+        }
+        tree.position.set(x, -0.55, z); tree.scale.setScalar(0.7 + rnd() * 0.9); scene.add(tree);
+      }
+
+      const compass = new THREE.Group();
+      const brass = new THREE.MeshStandardMaterial({ color: 0xc9973f, metalness: 0.85, roughness: 0.28 });
+      compass.add(new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.17, 24, 72), brass));
+      const face = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 64),
+        new THREE.MeshStandardMaterial({ color: CREAM, roughness: 0.55 }));
+      face.rotation.x = Math.PI / 2; compass.add(face);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const tick = new THREE.Mesh(new THREE.BoxGeometry(0.06, i % 3 === 0 ? 0.3 : 0.16, 0.04),
+          new THREE.MeshStandardMaterial({ color: i === 0 ? ORANGE : DARK, roughness: 0.5 }));
+        tick.position.set(Math.sin(a) * 1.32, Math.cos(a) * 1.32, 0.08); tick.rotation.z = -a; compass.add(tick);
+      }
+      const needle = new THREE.Group();
+      const north = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.25, 4),
+        new THREE.MeshStandardMaterial({ color: ORANGE, roughness: 0.35 }));
+      north.position.y = 0.55; north.scale.z = 0.35;
+      const south = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.25, 4),
+        new THREE.MeshStandardMaterial({ color: DARK, roughness: 0.35 }));
+      south.position.y = -0.55; south.rotation.z = Math.PI; south.scale.z = 0.35;
+      needle.add(north, south); needle.position.z = 0.16; compass.add(needle);
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), brass);
+      hub.position.z = 0.18; compass.add(hub);
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 14, 32), brass);
+      crown.position.y = 1.95; compass.add(crown);
+      compass.rotation.set(-0.12, -0.28, 0.05); scene.add(compass);
+
+      const pGeo = new THREE.BufferGeometry();
+      const pArr = new Float32Array(240 * 3);
+      for (let i = 0; i < 240; i++) { pArr[i * 3] = -11 + rnd() * 22; pArr[i * 3 + 1] = rnd() * 6; pArr[i * 3 + 2] = -6 + rnd() * 10; }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+      scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: GOLD, size: 0.07, transparent: true, opacity: 0.75 })));
+
+      let mx = 0, my = 0, orbit = 0, dragging = false, lastX = 0, t = 0;
+      const onMove = (e: PointerEvent) => {
+        const r = hero.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (dragging) { orbit = Math.max(-0.55, Math.min(0.55, orbit + (e.clientX - lastX) * 0.003)); lastX = e.clientX; }
+      };
+      const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; };
+      const onUp = () => { dragging = false; };
+      hero.addEventListener('pointermove', onMove);
+      hero.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointerup', onUp);
+      const fit = () => {
+        renderer.setSize(hero.clientWidth, hero.clientHeight, false);
+        camera.aspect = hero.clientWidth / hero.clientHeight;
+        camera.updateProjectionMatrix();
+      };
+      fit(); window.addEventListener('resize', fit);
+
+      const loop = () => {
+        raf = requestAnimationFrame(loop);
+        if (pausedRef.current || document.hidden) return;
+        t += 0.016;
+        const journey = (0.4 + t * 0.055) % 1;
+        const p = curve.getPoint(journey);
+        traveler.position.set(p.x, 0.15 + Math.sin(t * 4) * 0.08, p.z);
+        travelerLight.position.set(p.x, 0.75, p.z);
+        let litNow = -1;
+        gates.forEach((g, i) => {
+          const d = Math.abs(journey - g.t), glowAmt = Math.max(0, 1 - d * 7);
+          g.mat.emissiveIntensity = 0.08 + glowAmt * 1.15;
+          g.bar.position.y = 1.95 + glowAmt * 0.85;
+          g.bar.rotation.z = glowAmt * 0.18;
+          if (glowAmt > 0.45) litNow = i;
+        });
+        setLit((prev) => (prev === litNow ? prev : litNow));
+        if (variant === 'portal') {
+          compass.position.set(1.2, 3.55 + Math.sin(t * 1.1) * 0.12, 0.8);
+          compass.scale.setScalar(1.85);
+        } else {
+          compass.position.set(4.9, 3.35 + Math.sin(t * 1.1) * 0.09, 0.5);
+          compass.scale.setScalar(0.94);
+        }
+        compass.rotation.y = -0.28 + Math.sin(t * 0.4) * 0.14 + mx * 0.3 + orbit * 0.6;
+        compass.rotation.x = -0.12 + my * 0.12;
+        needle.rotation.z = -0.5 + mx * 0.9 + Math.sin(t * 0.9) * 0.12;
+        const R = variant === 'portal' ? 12.2 : 13.5;
+        camera.position.set(Math.sin(orbit) * R + mx * 0.6, 5.2 - my * 0.4, Math.cos(orbit) * R);
+        camera.lookAt(1.2, 1.2, 0);
+        renderer.render(scene, camera);
+      };
+      loop();
+      cleanup = () => {
+        cancelAnimationFrame(raf);
+        hero.removeEventListener('pointermove', onMove);
+        hero.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('resize', fit);
+        renderer.dispose();
+      };
+    };
+    const io = new IntersectionObserver((es) => {
+      if (es[0].isIntersecting) { io.disconnect(); void start(); }
+    });
+    if (heroRef.current) io.observe(heroRef.current);
+    return () => { disposed = true; io.disconnect(); cleanup(); };
+  }, [staticMode, variant]);
+
+  return (
+    <section ref={heroRef} className={`bv2-three-hero bv2-three-${variant}`} aria-label="Featured post">
+      {staticMode ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="bv2-three-fallback" src="/blog-v2/three-hero-compass.png"
+          alt="Brass compass over a sage trail with five gates" />
+      ) : (
+        <canvas ref={canvasRef} aria-hidden="true" />
+      )}
+      <div className="bv2-three-scrim" />
+      {variant === 'portal' ? (
+        <div className="bv2-three-portal-title">
+          <div className="bv2-three-portal-small">The Employment Journal</div>
+          <div className="bv2-three-portal-big">Not Your Average Blog.</div>
+        </div>
+      ) : (
+        <div className="bv2-three-hint">Drag the trail · Move to steer the needle</div>
+      )}
+      <article className="bv2-three-featured">
+        <div className="bv2-three-kicker">Main Post · Tonight</div>
+        <span className="bv2-pill bv2-pill-cta">For Seekers</span>
+        <h1>Something Has To Change: <em>Dignity Is Not Optional</em></h1>
+        <p>Howard Newman lost a friend who could not find work. I read the replies and answered every voice in that thread.</p>
+        <div className="bv2-three-meta">Brian Davis · Dec 21, 2026 · 18 min read · 988 at the top, where it belongs</div>
+        <button type="button" className="bv2-three-cta">Read The Main Post →</button>
+        <div className="bv2-three-gates" aria-label="Five gates lighting in sequence">
+          {GATE_LABELS.map((label, i) => (
+            <span key={label} className={staticMode || lit === i ? 'lit' : undefined}>{label}</span>
+          ))}
+        </div>
+      </article>
+      {!staticMode ? (
+        <button type="button" className="bv2-three-pause" aria-pressed={paused}
+          onClick={() => setPaused((v) => !v)}>
+          {paused ? 'Play Motion' : 'Pause Motion'}
+        </button>
+      ) : null}
+    </section>
+  );
+}
