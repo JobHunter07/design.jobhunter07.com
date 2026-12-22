@@ -16,3 +16,15 @@ export const WholeCardLinks: StoryObj = { render: () => (
       <p><a href="https://hunt.jobhunter07.com/#hunts-board" style={{ color: tokens.deepSage, fontWeight: 700 }}>See the Hunts Board example</a> — whole card is the link.</p>
     </div>
   </div>) };
+export const PreviewMockControls: StoryObj = { render: () => (
+  <div style={{ fontFamily: '"DM Sans",system-ui,sans-serif', color: tokens.ink, maxWidth: 760, lineHeight: 1.55 }}>
+    <h1 style={{ fontFamily: 'Georgia,serif', color: tokens.deepSage }}>Hunt — Preview Mock Controls</h1>
+    <div style={{ width: 44, height: 4, background: tokens.burntOrange, borderRadius: 2 }} />
+    <p><b>Rule (Clarity dead clicks, Dec 22 2026, hunt#2):</b> example/preview mocks must not contain inert controls. Mock inbox rows, email toolbar icons, Unsubscribe, mock links, Reply/Forward pills, board strips, panel heads, nested browser chrome, brand, banner and rail cards either navigate or prompt sign-in — whole-surface stretched link or a real button, same visuals. Preview skill controls are never disabled; a click prompts sign-in instead of swallowing the tap.</p>
+    <p>Cards whose inner buttons already act (Your Move, invite, stat cards) keep button affordance only — no stretched overlay over working controls.</p>
+    <div style={{ position: 'relative', background: '#fff', border: '1px solid #D8D0BA', borderRadius: 12, padding: '13px 16px', cursor: 'pointer', maxWidth: 520 }}>
+      <b>Recruiter email — example</b>
+      <p style={{ margin: '2px 0 0', color: tokens.muted }}>Whole mock row is the link: click anywhere prompts sign-in.</p>
+      <a href="https://hunt.jobhunter07.com/#inbox-hunts" aria-label="Start free to turn recruiter email into hunt cards" style={{ position: 'absolute', inset: 0 }} />
+    </div>
+  </div>) };
