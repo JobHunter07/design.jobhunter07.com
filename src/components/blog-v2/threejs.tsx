@@ -300,3 +300,271 @@ export function StaticHeroGenerator() {
     </section>
   );
 }
+
+/* Muse page interactive hero (Brian, Dec 22, 2026): "spice up the muse
+   page, add three.js automation very unique and exciting to click on".
+   Compass portal + orbiting token stars. Automation: idle needle hunting,
+   five orbs lighting in sequence, tale auto-rotates every 9s until the
+   visitor interacts. Click compass = needle spin + token burst + next
+   tale. Drag = orbit. Copy Code also bursts. Reduced motion / no WebGL
+   = static fallback, code + Join always visible and unobstructed. */
+const MUSE_TALES = [
+  { kicker: 'Tales From Muse', title: 'A Blog, A Book And A Community', body: 'Brian asked for a blog. Tom — Brian\u2019s Muse — helped ship this blog, the free web book The Employment Collapse, comments, a forum, live chat and a Slack.' },
+  { kicker: 'Did You Know?', title: 'Work While You Are Away', body: 'Scheduled checks, morning briefs, price watches and reminders — set it once, get told when something actually changes.' },
+  { kicker: 'Tales From Muse', title: 'One Card, Full Process', body: 'Five hard gates first, then a Fit Score with the maths shown, answers in 48 hours. Seekers free forever, either side hunts, neither is prey.' },
+  { kicker: 'Did You Know?', title: 'Build A Whole Website', body: 'Pages, apps, dashboards and documents from a plain-English ask — built, checked, and handed back as a link you can open.' },
+];
+
+export function MuseCompassPortal({ forceStatic = false }: { forceStatic?: boolean }) {
+  const wrapRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const burstRef = useRef<() => void>(() => {});
+  const [tale, setTale] = useState(0);
+  const [spins, setSpins] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const interactedRef = useRef(false);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
+  const [staticMode] = useState(() => forceStatic || (typeof window !== 'undefined'
+    && (window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || !window.WebGLRenderingContext)));
+
+  // Automation: rotate tales every 9s until first interaction.
+  useEffect(() => {
+    if (staticMode) return;
+    const id = window.setInterval(() => {
+      if (!interactedRef.current && !pausedRef.current && !document.hidden) {
+        setTale((v) => (v + 1) % MUSE_TALES.length);
+      }
+    }, 9000);
+    return () => window.clearInterval(id);
+  }, [staticMode]);
+
+  useEffect(() => {
+    if (staticMode) return;
+    let raf = 0;
+    let disposed = false;
+    let cleanup = () => {};
+    const start = async () => {
+      const THREE = await import('three');
+      if (disposed || !canvasRef.current || !wrapRef.current) return;
+      const wrap = wrapRef.current;
+      const SAGE = 0x446b54, DARK = 0x17352a, ORANGE = 0xe86a2c, GOLD = 0xe9b44c, CREAM = 0xf7f1e3;
+      let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, antialias: true });
+      } catch { return; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1d4033);
+      scene.fog = new THREE.Fog(0x1d4033, 16, 34);
+      const camera = new THREE.PerspectiveCamera(42, 2.2, 0.1, 100);
+      scene.add(new THREE.HemisphereLight(CREAM, DARK, 1.0));
+      const sun = new THREE.DirectionalLight(0xfff2d8, 2.0);
+      sun.position.set(5, 8, 6); scene.add(sun);
+      const glow = new THREE.PointLight(ORANGE, 8, 16); glow.position.set(0, 1, 4); scene.add(glow);
+
+      let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+      // Portal rings
+      const rings: InstanceType<typeof THREE.Mesh>[] = [];
+      [[2.45, GOLD], [2.85, SAGE], [3.3, ORANGE]].forEach(([r, c], i) => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(r as number, 0.045, 12, 110),
+          new THREE.MeshStandardMaterial({ color: c as number, emissive: c as number, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.35 }));
+        ring.rotation.set(0.25 + i * 0.22, i * 0.5, 0); ring.position.y = 0.62; ring.scale.setScalar(0.82);
+        scene.add(ring); rings.push(ring);
+      });
+
+      // Compass
+      const compass = new THREE.Group();
+      const brass = new THREE.MeshStandardMaterial({ color: 0xc9973f, metalness: 0.85, roughness: 0.28 });
+      compass.add(new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.17, 24, 72), brass));
+      const face = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 64),
+        new THREE.MeshStandardMaterial({ color: CREAM, roughness: 0.55 }));
+      face.rotation.x = Math.PI / 2; compass.add(face);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const tick = new THREE.Mesh(new THREE.BoxGeometry(0.06, i % 3 === 0 ? 0.3 : 0.16, 0.04),
+          new THREE.MeshStandardMaterial({ color: i === 0 ? ORANGE : DARK, roughness: 0.5 }));
+        tick.position.set(Math.sin(a) * 1.32, Math.cos(a) * 1.32, 0.08); tick.rotation.z = -a; compass.add(tick);
+      }
+      const needle = new THREE.Group();
+      const north = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.25, 4),
+        new THREE.MeshStandardMaterial({ color: ORANGE, roughness: 0.35 }));
+      north.position.y = 0.55; north.scale.z = 0.35;
+      const south = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.25, 4),
+        new THREE.MeshStandardMaterial({ color: DARK, roughness: 0.35 }));
+      south.position.y = -0.55; south.rotation.z = Math.PI; south.scale.z = 0.35;
+      needle.add(north, south); needle.position.z = 0.16; compass.add(needle);
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), brass);
+      hub.position.z = 0.18; compass.add(hub);
+      scene.add(compass);
+
+      // Five orbs lighting in sequence (automation)
+      const orbs: { mat: InstanceType<typeof THREE.MeshStandardMaterial>; mesh: InstanceType<typeof THREE.Mesh> }[] = [];
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        const mat = new THREE.MeshStandardMaterial({ color: GOLD, emissive: ORANGE, emissiveIntensity: 0.15, roughness: 0.3 });
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), mat);
+        mesh.position.set(Math.cos(a) * 1.95, 0.62 + Math.sin(a) * 1.95, 0.3);
+        scene.add(mesh); orbs.push({ mat, mesh });
+      }
+
+      // Orbiting token stars
+      const starGeo = new THREE.BufferGeometry();
+      const starArr = new Float32Array(320 * 3);
+      for (let i = 0; i < 320; i++) {
+        const a = rnd() * Math.PI * 2, r = 2.6 + rnd() * 4.6;
+        starArr[i * 3] = Math.cos(a) * r; starArr[i * 3 + 1] = (rnd() - 0.5) * 4.4; starArr[i * 3 + 2] = Math.sin(a) * r * 0.45 - 1;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starArr, 3));
+      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: GOLD, size: 0.075, transparent: true, opacity: 0.85 }));
+      scene.add(stars);
+
+      // Burst particles
+      const BURST = 260;
+      const burstGeo = new THREE.BufferGeometry();
+      const burstArr = new Float32Array(BURST * 3);
+      const burstVel = new Float32Array(BURST * 3);
+      burstGeo.setAttribute('position', new THREE.BufferAttribute(burstArr, 3));
+      const burstMat = new THREE.PointsMaterial({ color: 0xffc46b, size: 0.11, transparent: true, opacity: 0 });
+      scene.add(new THREE.Points(burstGeo, burstMat));
+      let burstT = 99;
+      burstRef.current = () => {
+        burstT = 0;
+        for (let i = 0; i < BURST; i++) {
+          const a = rnd() * Math.PI * 2, up = rnd() * 2 - 0.4, sp = 1.6 + rnd() * 3.4;
+          burstArr[i * 3] = 0; burstArr[i * 3 + 1] = 0.62; burstArr[i * 3 + 2] = 0.6;
+          burstVel[i * 3] = Math.cos(a) * sp; burstVel[i * 3 + 1] = up * sp * 0.7; burstVel[i * 3 + 2] = rnd() * 1.4;
+        }
+        burstGeo.attributes.position.needsUpdate = true;
+      };
+
+      let mx = 0, my = 0, orbit = 0, dragging = false, moved = 0, lastX = 0, t = 0, spinVel = 0, needleAngle = 0;
+      const onMove = (e: PointerEvent) => {
+        const r = wrap.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (dragging) { moved += Math.abs(e.clientX - lastX); orbit = Math.max(-0.6, Math.min(0.6, orbit + (e.clientX - lastX) * 0.004)); lastX = e.clientX; }
+      };
+      const onDown = (e: PointerEvent) => { dragging = true; moved = 0; lastX = e.clientX; };
+      const onUp = () => { dragging = false; };
+      wrap.addEventListener('pointermove', onMove);
+      wrap.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointerup', onUp);
+      const fit = () => {
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+      };
+      fit(); window.addEventListener('resize', fit);
+      let visible = true;
+      const io2 = new IntersectionObserver((es) => { visible = es[0].isIntersecting; });
+      io2.observe(wrap);
+
+      const loop = () => {
+        raf = requestAnimationFrame(loop);
+        if (pausedRef.current || document.hidden || !visible) return;
+        t += 0.016;
+        rings.forEach((ring, i) => { ring.rotation.z += 0.0022 * (i % 2 ? -1 : 1); ring.rotation.y += 0.0016; });
+        stars.rotation.z = t * 0.03;
+        orbs.forEach((o, i) => {
+          const phase = (t * 0.55 - i / 5) % 1;
+          const litAmt = Math.max(0, 1 - Math.abs(phase) * 6);
+          o.mat.emissiveIntensity = 0.15 + litAmt * 1.7;
+          o.mesh.scale.setScalar(1 + litAmt * 0.45);
+        });
+        spinVel *= 0.965;
+        needleAngle += spinVel + Math.sin(t * 0.9) * 0.004;
+        needle.rotation.z = needleAngle + mx * 0.7;
+        compass.rotation.y = Math.sin(t * 0.4) * 0.16 + mx * 0.32 + orbit * 0.7;
+        compass.rotation.x = -0.06 + my * 0.14;
+        compass.position.y = 0.62 + Math.sin(t * 1.15) * 0.1; compass.scale.setScalar(0.86);
+        if (burstT < 1.6) {
+          burstT += 0.016;
+          for (let i = 0; i < BURST; i++) {
+            burstArr[i * 3] += burstVel[i * 3] * 0.016;
+            burstArr[i * 3 + 1] += burstVel[i * 3 + 1] * 0.016;
+            burstArr[i * 3 + 2] += burstVel[i * 3 + 2] * 0.016;
+            burstVel[i * 3 + 1] -= 1.7 * 0.016;
+          }
+          burstGeo.attributes.position.needsUpdate = true;
+          burstMat.opacity = Math.max(0, 1 - burstT / 1.6);
+        }
+        camera.position.set(Math.sin(orbit) * 10.8 + mx * 0.5, 1.1 - my * 0.5, Math.cos(orbit) * 10.8);
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      };
+      loop();
+      cleanup = () => {
+        cancelAnimationFrame(raf);
+        wrap.removeEventListener('pointermove', onMove);
+        wrap.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('resize', fit);
+        io2.disconnect();
+        renderer.dispose();
+      };
+      // expose spin to click handler via burstRef companion
+      (burstRef as { spin?: () => void }).spin = () => { spinVel += 0.55; };
+    };
+    const io = new IntersectionObserver((es) => {
+      if (es[0].isIntersecting) { io.disconnect(); void start(); }
+    });
+    if (wrapRef.current) io.observe(wrapRef.current);
+    return () => { disposed = true; io.disconnect(); cleanup(); };
+  }, [staticMode]);
+
+  const activate = () => {
+    interactedRef.current = true;
+    setSpins((v) => v + 1);
+    setTale((v) => (v + 1) % MUSE_TALES.length);
+    burstRef.current();
+    (burstRef as { spin?: () => void }).spin?.();
+  };
+  const copyCode = async () => {
+    interactedRef.current = true;
+    try { await navigator.clipboard.writeText('5ODPY6'); } catch { /* clipboard unavailable */ }
+    setCopied(true);
+    burstRef.current();
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+  const current = MUSE_TALES[tale];
+
+  return (
+    <section className="bv2-muse" aria-label="Muse invite interactive compass">
+      <div ref={wrapRef as React.RefObject<HTMLDivElement>} className="bv2-muse-stage" data-muse-portal data-tale-index={tale} data-spins={spins}>
+        {staticMode ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="bv2-muse-fallback" src="/blog-v2/three-hero-compass.png"
+            alt="Brass compass over a sage trail" />
+        ) : (
+          <canvas ref={canvasRef} aria-hidden="true" />
+        )}
+        <button type="button" className="bv2-muse-hit" onClick={activate}
+          aria-label="Spin the compass for the next tale" />
+        <div className="bv2-muse-hint">Click The Compass · Drag To Orbit</div>
+        {!staticMode ? (
+          <button type="button" className="bv2-three-pause" aria-pressed={paused}
+            onClick={() => setPaused((v) => !v)}>{paused ? 'Play Motion' : 'Pause Motion'}</button>
+        ) : null}
+        <article className="bv2-muse-tale" aria-live="polite">
+          <div className="bv2-three-kicker">{current.kicker}</div>
+          <h3>{current.title}</h3>
+          <p>{current.body}</p>
+          <div className="bv2-muse-dots" aria-hidden="true">
+            {MUSE_TALES.map((_, i) => <span key={i} className={i === tale ? 'on' : undefined} />)}
+          </div>
+        </article>
+      </div>
+      <div className="bv2-muse-code-row">
+        <span className="bv2-muse-code">5ODPY6</span>
+        <button type="button" className="bv2-three-cta" onClick={copyCode}>{copied ? 'Copied ✓' : 'Copy Code'}</button>
+        <a className="bv2-muse-join" href="https://muse.ai/join" target="_blank" rel="noopener noreferrer">Join At muse.ai →</a>
+      </div>
+      <p className="bv2-meta">Join first, then redeem <strong>5ODPY6</strong> in Settings within 48 hours. We both get 1 billion Muse tokens.</p>
+    </section>
+  );
+}

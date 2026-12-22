@@ -162,3 +162,25 @@
 .bv2 .bv2-three-gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
 .bv2 .bv2-three-gen-grid figure:first-child { grid-column: 1 / -1; }
 @media (max-width: 900px) { .bv2 .bv2-three-gen-grid { grid-template-columns: 1fr; } }
+
+/* Muse compass portal (Dec 22, 2026) */
+.bv2 .bv2-muse { max-width: 860px; }
+.bv2 .bv2-muse-stage { position: relative; height: 420px; border-radius: 20px; overflow: hidden; background: var(--bv2-ink); cursor: grab; touch-action: pan-y; }
+.bv2 .bv2-muse-stage:active { cursor: grabbing; }
+.bv2 .bv2-muse-stage canvas, .bv2 .bv2-muse-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bv2 .bv2-muse-hit { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; cursor: pointer; z-index: 2; }
+.bv2 .bv2-muse-hit:focus-visible { outline: 3px solid var(--bv2-cta); outline-offset: -3px; }
+.bv2 .bv2-muse-hint { position: absolute; left: 18px; top: 16px; z-index: 3; color: var(--bv2-white); background: rgba(13,32,24,.55); border: 1px solid rgba(255,255,255,.35); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; pointer-events: none; }
+.bv2 .bv2-muse-stage .bv2-three-pause { z-index: 4; }
+.bv2 .bv2-muse-tale { position: absolute; left: 18px; max-width: 580px; bottom: 16px; z-index: 3; background: rgba(255,255,255,.96); border: 1px solid var(--bv2-border); border-radius: 16px; padding: 16px 20px 14px; pointer-events: none; }
+.bv2 .bv2-muse-tale h3 { font-size: 24px; margin: 4px 0 6px; }
+.bv2 .bv2-muse-tale p { margin: 0; color: var(--bv2-meta); font-size: 15px; line-height: 1.5; }
+.bv2 .bv2-muse-tale .bv2-three-kicker { color: var(--bv2-cta); margin: 0; }
+.bv2 .bv2-muse-dots { display: flex; gap: 6px; margin-top: 10px; }
+.bv2 .bv2-muse-dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--bv2-border); }
+.bv2 .bv2-muse-dots span.on { background: var(--bv2-cta); }
+.bv2 .bv2-muse-code-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+.bv2 .bv2-muse-code { font-size: 42px; font-weight: 900; letter-spacing: .18em; background: var(--bv2-pale); border: 2px dashed var(--bv2-sage); border-radius: 16px; padding: 6px 20px; color: var(--bv2-title); }
+.bv2 .bv2-muse-code-row .bv2-three-cta { margin-top: 0; }
+.bv2 .bv2-muse-join { font-weight: 800; color: var(--bv2-sage); }
+@media (max-width: 700px) { .bv2 .bv2-muse-stage { height: 460px; } .bv2 .bv2-muse-code { font-size: 32px; } }
