@@ -217,6 +217,11 @@ export function ThemeMaker({ startFrom = 'sage-trailhead' }: { startFrom?: strin
       <h2 style={{ fontFamily: 'var(--jh-font-display)', margin: 0 }}>
         <Icon name="palette" /> Create Your Own Theme
       </h2>
+      <p style={{ margin: 0, color: 'var(--jh-muted)' }}>
+        Not a designer? No problem — give it to your AI agent and make it
+        yours. Themes are MCP-controllable: your agent can design and apply
+        one for you. Now, what are you going to design?
+      </p>
       <p style={{ margin: 0, fontWeight: 800 }} aria-live="polite">{stepTitle}</p>
 
       {step === 1 && (

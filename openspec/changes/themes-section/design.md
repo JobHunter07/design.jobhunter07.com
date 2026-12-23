@@ -12,3 +12,8 @@
 - Contrast guardrail: body pairs below WCAG 4.5:1 warn in plain words
   and block Save in the maker; measured, never eyeballed.
 - Layer order + hub contract: plans `user-theme-settings-all-sites`.
+
+- Everything gets MCP tools (Brian, Dec 22 11:23 PM ET): themes are
+  MCP-controllable — a user's own AI agent can design/apply a theme.
+  Hero copy: "Not a designer? No problem — give it to your AI agent and
+  make it yours. Now, what are you going to design?"

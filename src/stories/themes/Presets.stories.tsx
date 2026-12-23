@@ -11,7 +11,7 @@ const meta: Meta<typeof PresetGallery> = {
           'Preset themes for every JobHunter07 site (plans#11): Balanced Stone, ' +
           'Sage Trailhead, Slate Dispatch, Dark. Dropdown with swatches; picking ' +
           'one applies it to the per-section previews instantly. Same --jh-* ' +
-          'token model as Support — one model everywhere.',
+          'token model as Support — one model everywhere. Everything gets MCP tools (Brian, Dec 22): themes are MCP-controllable, so a user AI agent can design and apply a theme for them. Not a designer? No problem — give it to your AI agent and make it yours. Now, what are you going to design?',
       },
     },
   },
