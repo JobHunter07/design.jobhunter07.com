@@ -46,9 +46,12 @@ why).
   docs live here. An app never invents its own copy of a shared token; it
   imports from the package.
 - **No runtime network calls.** Fonts are self-hosted, icons are a vendored
-  subset. Exception (Brian L4, 2026-12-21): Clarity + GA4 tracking
-  (site=design, no PII) via `.storybook/manager-head.html` and
-  `.storybook/preview-head.html`; no other analytics/third-party script.
+  subset. No analytics/third-party script, ever: design is internal, and
+  Clarity + GA4 in the Storybook head files (Dec 21, 2026 L4) counted every
+  story iframe and Playwright run as a visitor in the shared Clarity project
+  (193 "live users", Dec 22, 2026). Removed Dec 22, 2026 (design#9);
+  `scripts/check_no_tracking.py` in the harness keeps it out. Real sites keep
+  their own tracking in their own repos.
 - **Pinned dependencies are pinned on purpose.** TypeScript stays on 6.0.x:
   TypeScript 7 makes `typescript-eslint` (pulled in by `eslint-config-next`)
   throw at config load, which kills all linting while `tsc` itself still works,
