@@ -5,9 +5,9 @@ const meta = {
   title: 'Support/Ticket Detail',
   component: TicketDetail,
   argTypes: {
-    palette: { control: 'select', options: ['gemini', 'neutral', 'sage', 'cream', 'contrast'] },
+    preset: { control: 'select', options: ['balanced-stone', 'sage-trailhead', 'slate-dispatch', 'dark'] },
     mode: { control: 'radio', options: ['light', 'dark'] },
-    radius: { control: { type: 'range', min: 0, max: 28, step: 2 } },
+    radius: { control: { type: 'range', min: 10, max: 26, step: 1 } },
     density: { control: 'radio', options: ['comfortable', 'compact'] },
     font: { control: 'select', options: ['serif-sans', 'sans', 'serif'] },
     colorPage: { control: 'color' }, colorCard: { control: 'color' },
@@ -24,7 +24,7 @@ const meta = {
     typeMatching: { control: 'color' }, typeFeature: { control: 'color' },
     typeQuestion: { control: 'color' }, typeInternal: { control: 'color' },
   },
-  args: { palette: 'gemini', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
+  args: { preset: 'balanced-stone', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
   parameters: {
     layout: 'fullscreen',
     docs: { description: { component: 'Ticket #1 detail: source and timing table (channel, reporter, received/triaged/first reply/notified, ET), triage score breakdown with band, bot tags and claim lease. Benjamin, first name only, no email or PII.' } },
@@ -34,4 +34,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const TicketOne: Story = {};
-export const NeutralDarkDetail: Story = { args: { palette: 'neutral', mode: 'dark' } };
+export const BalancedStoneDarkDetail: Story = { args: { preset: 'balanced-stone', mode: 'dark' } };
