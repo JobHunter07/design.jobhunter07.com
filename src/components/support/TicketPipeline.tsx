@@ -99,7 +99,7 @@ export interface SupportColorProps {
   colorDeep?: string; colorTint?: string; colorCream?: string;
   colorDanger?: string; colorWarn?: string;
   laneNow?: string; laneNext?: string; laneLater?: string; laneWatch?: string;
-  laneNeedsBrian?: string; laneNeedsUser?: string;
+  laneAdminHelp?: string; laneWaitingOnUser?: string;
   typeBug?: string; typePrivacy?: string; typeAccount?: string; typeBilling?: string;
   typeMatching?: string; typeFeature?: string; typeQuestion?: string; typeInternal?: string;
 }
@@ -178,7 +178,7 @@ export function themeVars(options: SupportThemeOptions & SupportColorProps = {})
     '--sp-stone': tokens.muted,
     '--sp-laneNow': tokens.sage, '--sp-laneNext': tokens.secondary,
     '--sp-laneLater': tokens.muted, '--sp-laneWatch': tokens.plum,
-    '--sp-laneNeedsBrian': tokens.cta, '--sp-laneNeedsUser': tokens.ochre,
+    '--sp-laneAdminHelp': tokens.cta, '--sp-laneWaitingOnUser': tokens.ochre,
     '--sp-typeBug': tokens.cta, '--sp-typePrivacy': tokens.plum,
     '--sp-typeAccount': tokens.secondary, '--sp-typeBilling': tokens.ochre,
     '--sp-typeMatching': tokens.sage, '--sp-typeFeature': tokens.muted,
@@ -395,7 +395,7 @@ const NEXT: SampleTicket[] = [
   {
     id: 10, title: 'Match Card Lists A Skill The Seeker Never Claimed', type: 'Matching', sev: 'P2',
     source: 'Public Form', people: 6, score: 66, clock: 'First Reply Due In 11h', clockState: 'risk',
-    parts: parts(26, 15, 5, 15, 2, 3), note: 'Velocity Spike · Gate Or Scoring Change Needs Brian',
+    parts: parts(26, 15, 5, 15, 2, 3), note: 'Velocity Spike · Gate Or Scoring Change Admin Help',
   },
 ];
 const LATER: SampleTicket[] = [
@@ -418,7 +418,7 @@ const WATCH: SampleTicket[] = [
     parts: parts(10, 8, 10, 5, 2, 3), note: '60 Votes · Nobody Blocked · Never Jumps P1',
   },
 ];
-const NEEDS_BRIAN: SampleTicket[] = [
+const ADMIN_HELP: SampleTicket[] = [
   {
     id: 5, title: 'Charged For Founding Member, No Access Yet', type: 'Billing', sev: 'P0',
     source: 'Public Form', people: 3, score: 68, clock: 'Brian Alerted · 38m Ago', clockState: 'risk',
@@ -430,7 +430,7 @@ const NEEDS_BRIAN: SampleTicket[] = [
     parts: parts(4, 3, 2, 15, 6, 5), note: 'Legal Gate · Ticket-Only, Nothing Public',
   },
 ];
-const NEEDS_USER: SampleTicket[] = [
+const WAITING_ON_USER: SampleTicket[] = [
   {
     id: 16, title: 'Match Card Looks Wrong, Screenshot Asked For', type: 'Matching', sev: 'P2',
     source: 'X', people: 1, score: 24, clock: 'Clock Paused After Our Ask', clockState: 'paused',
@@ -874,14 +874,14 @@ function TicketCard({ ticket }: { ticket: SampleTicket }) {
 
 const LANE_ICONS: Record<string, keyof typeof ICON_PATHS> = {
   Now: 'bolt', Next: 'arrow_forward', Later: 'schedule', Watch: 'visibility',
-  'Needs Brian': 'person', 'Needs User': 'chat_bubble',
+  'Admin Help': 'person', 'Waiting On User': 'chat_bubble',
 };
 /* Lane accents (neutral-first variant): Now sage, Next slate, Later stone,
- * Watch plum, Needs Brian orange, Needs User ochre. */
+ * Watch plum, Admin Help orange, Waiting On User ochre. */
 const LANE_ACCENTS: Record<string, string> = {
   Now: 'var(--sp-laneNow)', Next: 'var(--sp-laneNext)', Later: 'var(--sp-laneLater)',
-  Watch: 'var(--sp-laneWatch)', 'Needs Brian': 'var(--sp-laneNeedsBrian)',
-  'Needs User': 'var(--sp-laneNeedsUser)',
+  Watch: 'var(--sp-laneWatch)', 'Admin Help': 'var(--sp-laneAdminHelp)',
+  'Waiting On User': 'var(--sp-laneWaitingOnUser)',
 };
 function Lane({ name, rule, tickets }: { name: string; rule: string; tickets: SampleTicket[] }) {
   return (
@@ -922,7 +922,7 @@ export function AdminDashboard({ theme, preset, palette, mode, radius, density, 
               border: `1px solid ${i === 0 ? SAGE : CARD_BORDER}`,
             }}>{r}</button>
           ))}
-          <span style={{ ...muted, fontSize: 13 }}>Showing 14 of 14 open tickets. Resolved — pending confirmation sits in Needs Brian review.</span>
+          <span style={{ ...muted, fontSize: 13 }}>Showing 14 of 14 open tickets. Resolved — pending confirmation sits in Admin Help review.</span>
           <button type="button" onClick={() => setSettingsOpen(true)} style={{ ...ghostBtn, marginLeft: 'auto' }}>
             <Icon name="settings" size={18} /> Settings
           </button>
@@ -951,8 +951,8 @@ export function AdminDashboard({ theme, preset, palette, mode, radius, density, 
           <Lane name="Next" rule="Score 65-79 · Ready When A Now Slot Frees" tickets={NEXT} />
           <Lane name="Later" rule="Score 40-64 · Reviewed Weekly" tickets={LATER} />
           <Lane name="Watch" rule="Under 40 + Feature Requests Gathering Votes" tickets={WATCH} />
-          <Lane name="Needs Brian" rule="Money, Legal, Pricing, Deletions, Pins" tickets={NEEDS_BRIAN} />
-          <Lane name="Needs User" rule="Waiting On Info · Clock Pauses After A Clear Ask" tickets={NEEDS_USER} />
+          <Lane name="Admin Help" rule="Money, Legal, Pricing, Deletions, Pins" tickets={ADMIN_HELP} />
+          <Lane name="Waiting On User" rule="Waiting On Info · Clock Pauses After A Clear Ask" tickets={WAITING_ON_USER} />
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, marginTop: 28 }}>
@@ -1251,7 +1251,7 @@ export function TicketSettings({ theme, preset, palette, mode, radius, density, 
           <SettingRow name="Quick Win" plain="Fix under one hour with low regression risk scores highest.">
             <Num value={10} unit="of 100" ariaLabel="Quick win weight" />
           </SettingRow>
-          <SettingRow name="Confidence" plain="Reproduced with evidence scores highest. Low confidence routes to Needs User, not a bot.">
+          <SettingRow name="Confidence" plain="Reproduced with evidence scores highest. Low confidence routes to Waiting On User, not a bot.">
             <Num value={5} unit="of 100" ariaLabel="Confidence weight" />
           </SettingRow>
           <p style={{ fontWeight: 700, margin: '12px 0 0' }}>
@@ -1321,7 +1321,7 @@ export function TicketSettings({ theme, preset, palette, mode, radius, density, 
           <SettingRow name="Gentle Nudge" plain="One nudge inside the reopen window, through the reporter's own contact path.">
             <Num value={7} unit="days in" ariaLabel="Reopen nudge day" />
           </SettingRow>
-          <SettingRow name="Needs User Nudges" plain="After a clear ask, the clock pauses. This many nudges, then park with a reopen link.">
+          <SettingRow name="Waiting On User Nudges" plain="After a clear ask, the clock pauses. This many nudges, then park with a reopen link.">
             <Num value={2} unit="nudges" ariaLabel="Needs user nudge count" />
           </SettingRow>
         </SettingsSection>
@@ -1350,12 +1350,12 @@ export function TicketSettings({ theme, preset, palette, mode, radius, density, 
           {[
             ['Bug', 'Owning Repo By Surface', 'bot:tom'],
             ['Account', 'Ticket-Only First', 'bot:tom'],
-            ['Billing', 'Needs Brian, Ticket-Only', 'human:brian'],
+            ['Billing', 'Admin Help, Ticket-Only', 'human:brian'],
             ['Matching', 'Hunt + Plans, Brian Approves Gate Changes', 'bot:tom'],
             ['Feature Request', 'Feedback + Watch', 'human:brian'],
             ['Question', 'Answered At Triage', 'bot:tom'],
             ['Internal', 'Same Pipeline, Excluded From Public Counts', 'bot:tom'],
-            ['Privacy', 'Needs Brian, Ticket-Only, Clock Tracked', 'human:brian'],
+            ['Privacy', 'Admin Help, Ticket-Only, Clock Tracked', 'human:brian'],
           ].map(([type, route, who]) => (
             <SettingRow key={type} name={type} plain={route}>
               <Select value={who} options={['bot:tom', 'bot:openhands', 'bot:qa', 'human:brian']}
@@ -1788,7 +1788,7 @@ export function QuickNewTicket({ variant = 'public', theme, preset, palette, mod
                 <div>
                   <label style={label} htmlFor="qt-lane">Lane</label>
                   <select id="qt-lane" style={input} defaultValue="Next">
-                    {['Now', 'Next', 'Later', 'Watch', 'Needs Brian', 'Needs User'].map((l) => <option key={l}>{l}</option>)}
+                    {['Now', 'Next', 'Later', 'Watch', 'Admin Help', 'Waiting On User'].map((l) => <option key={l}>{l}</option>)}
                   </select>
                 </div>
                 <div>
@@ -1866,7 +1866,7 @@ export function TicketDrawer({ theme, preset, palette, mode, radius, density, fo
 
           <span style={{ ...label, marginTop: 0 }}>Lane</span>
           <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-            {['Now', 'Next', 'Later', 'Watch', 'Needs Brian', 'Needs User'].map((l) => (
+            {['Now', 'Next', 'Later', 'Watch', 'Admin Help', 'Waiting On User'].map((l) => (
               <button key={l} type="button" aria-pressed={lane === l} onClick={() => setLane(l)}
                 style={{
                   ...ghostBtn, padding: '7px 13px', borderRadius: 999, fontSize: 13,
@@ -2350,7 +2350,7 @@ export function ThemeExport({ theme, preset: presetProp, palette, mode: modeProp
                 <Pill bg="var(--sp-typeBug)" fg={ON_ACCENT}>Bug</Pill>
                 <Pill bg="var(--sp-typePrivacy)" fg={ON_ACCENT}>Privacy</Pill>
                 <Pill bg="var(--sp-typeMatching)" fg={ON_ACCENT}>Matching</Pill>
-                <Pill bg="var(--sp-laneNeedsBrian)" fg={ON_ACCENT}>Needs Brian</Pill>
+                <Pill bg="var(--sp-laneAdminHelp)" fg={ON_ACCENT}>Admin Help</Pill>
               </div>
               <p style={{ margin: '14px 0 4px' }}><strong>Ticket #1</strong> · Bounty promise cards</p>
               <p style={{ ...muted, margin: 0, fontSize: 14 }}>

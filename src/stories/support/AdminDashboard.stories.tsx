@@ -18,7 +18,7 @@ const meta = {
     colorPlum: { control: 'color' }, colorStone: { control: 'color' },
     laneNow: { control: 'color' }, laneNext: { control: 'color' },
     laneLater: { control: 'color' }, laneWatch: { control: 'color' },
-    laneNeedsBrian: { control: 'color' }, laneNeedsUser: { control: 'color' },
+    laneAdminHelp: { control: 'color' }, laneWaitingOnUser: { control: 'color' },
     typeBug: { control: 'color' }, typePrivacy: { control: 'color' },
     typeAccount: { control: 'color' }, typeBilling: { control: 'color' },
     typeMatching: { control: 'color' }, typeFeature: { control: 'color' },
@@ -27,7 +27,7 @@ const meta = {
   args: { preset: 'balanced-stone', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
   parameters: {
     layout: 'fullscreen',
-    docs: { description: { component: 'Brian-only first screen: top strip (open, P0/P1, 48-hour breaches/at-risk, median first reply, median resolution), lanes Now/Next/Later/Watch/Needs Brian/Needs User with type, source, unique people, score breakdown, and 48-hour clock on every card, then source mix and timing stats.' } },
+    docs: { description: { component: 'Brian-only first screen: top strip (open, P0/P1, 48-hour breaches/at-risk, median first reply, median resolution), lanes Now/Next/Later/Watch/Admin Help/Waiting On User with type, source, unique people, score breakdown, and 48-hour clock on every card, then source mix and timing stats.' } },
   },
 } satisfies Meta<typeof AdminDashboard>;
 export default meta;
