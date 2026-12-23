@@ -13,7 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WhoAreYou: Story = { args: { step: 'who' } };
-export const WhatKindOfTicket: Story = { args: { step: 'type' } };
+export const WhatKindOfRequest: Story = { args: { step: 'type' } };
 export const WhatHappened: Story = { args: { step: 'what' } };
 export const TellUsOnce: Story = { args: { step: 'tell-once' } };
 export const TrackItLive: Story = { args: { step: 'done' } };

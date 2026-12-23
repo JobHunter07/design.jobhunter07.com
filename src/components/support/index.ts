@@ -11,6 +11,7 @@ export {
   SubmitWizard,
   SupportLockup,
   TicketDetail,
+  TicketDrawer,
   TicketSettings,
   TrackingPage,
   TICKET_ONE,

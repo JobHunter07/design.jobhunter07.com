@@ -5,7 +5,7 @@ import { theme } from '../../design/tokens/theme';
  * Visual direction: Brian's 7 Gemini reference screenshots (Dec 22,
  * 10:22 PM ET), saved in JobHunter07/tickets change assets
  * design-reference-gemini-dec22/. Spec wins divergences: subline
- * TICKET.JOBHUNTER07.COM, 8 types, email preferred/no phone, public
+ * SUPPORT.JOBHUNTER07.COM, 8 types, email preferred/no phone, public
  * one-thing-per-screen wizard (modal = admin/quick variant), admin
  * lanes + top stats + score, settings all configurable, tracking page.
  * Public submit wizard + reporter tracking + Brian admin dashboard,
@@ -127,6 +127,16 @@ const ICON_PATHS: Record<string, string> = {
   explore: 'M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1 1.1-.49 1.1-1.1-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z',
   add_box: 'M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z',
   arrow_forward: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
+  bolt: 'M7 2v11h3v9l7-12h-4l4-8z',
+  visibility: 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z',
+  person: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  chat_bubble: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',
+  work: 'M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-2 .89-2 2v11c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z',
+  mail: 'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z',
+  web: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4c.83 1.2 1.48 2.53 1.91 3.94h-3.82C10.52 6.53 11.17 5.2 12 4zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.91-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 20c-.83-1.2-1.48-2.53-1.91-3.94h3.82c-.43 1.41-1.08 2.74-1.91 3.94zm2.34-6H9.66c-.09-.66-.16-1.32-.16-2 0-.68.06-1.34.14-2h4.72c.08.66.14 1.32.14 2 0 .68-.06 1.34-.14 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.66-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
+  chevron_left: 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z',
+  chevron_right: 'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  settings: 'M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.1c-.13.21-.08.47.12.61l2.03 1.58c-.05.3-.09.62-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
 };
 
 export function Icon({ name, size = 20 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -275,7 +285,7 @@ function clockColor(state: SampleTicket['clockState']) {
 export type WizardStep = 'who' | 'type' | 'what' | 'tell-once' | 'done';
 const STEP_ORDER: WizardStep[] = ['who', 'type', 'what', 'tell-once', 'done'];
 const STEP_NAMES: Record<WizardStep, string> = {
-  who: 'Who Are You', type: 'What Kind Of Ticket', what: 'What Happened',
+  who: 'Who Are You', type: 'What Kind Of Request', what: 'What Happened',
   'tell-once': 'Tell Us Once', done: 'Track It Live',
 };
 
@@ -302,7 +312,7 @@ function WizardShell({ step, children }: { step: WizardStep; children: ReactNode
   return (
     <div style={page}>
       <div style={{ maxWidth: 640, margin: '0 auto' }}>
-        <SupportLockup subline="TICKET.JOBHUNTER07.COM" />
+        <SupportLockup subline="SUPPORT.JOBHUNTER07.COM" />
         <div aria-label={`Step ${idx + 1} of 5: ${STEP_NAMES[step]}`} style={{ display: 'flex', gap: 6, marginBottom: 18 }}>
           {STEP_ORDER.map((s, i) => (
             <span key={s} style={{
@@ -381,7 +391,7 @@ export function SubmitWizard({ step: startStep = 'who' }: { step?: WizardStep })
 
         {step === 'type' && (
           <>
-            <h1 style={h1}>What Kind Of Ticket Is This?</h1>
+            <h1 style={h1}>What Kind Of Request Is This?</h1>
             <p style={{ ...muted, marginTop: 0 }}>Pick the closest one. We sort out the rest.</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {TICKET_TYPES.map((t) => (
@@ -455,7 +465,7 @@ export function SubmitWizard({ step: startStep = 'who' }: { step?: WizardStep })
               border: `1px solid ${p.border}`, borderRadius: 12, padding: 12,
             }}>
               <code style={{ flex: 1, fontSize: 14, overflowWrap: 'anywhere' }}>
-                ticket.jobhunter07.com/t/17
+                support.jobhunter07.com/t/17
               </code>
               <button type="button" style={{ ...ghostBtn, padding: '8px 14px' }}>Copy Link</button>
             </div>
@@ -467,7 +477,7 @@ export function SubmitWizard({ step: startStep = 'who' }: { step?: WizardStep })
           <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
             {idx > 0 && <button type="button" onClick={back} style={ghostBtn}>Back</button>}
             <button type="button" onClick={next} style={{ ...primaryBtn, marginLeft: 'auto' }}>
-              {step === 'tell-once' ? 'Send My Ticket' : 'Continue'}
+              {step === 'tell-once' ? 'Send My Support Request' : 'Continue'}
             </button>
           </div>
         )}
@@ -504,7 +514,7 @@ export function TrackingPage({ state = 'working' }: { state?: 'working' | 'resol
   return (
     <div style={page}>
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
-        <SupportLockup subline="TICKET.JOBHUNTER07.COM" />
+        <SupportLockup subline="SUPPORT.JOBHUNTER07.COM" />
         <div style={card}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <Pill bg={DEEP} fg={CREAM}>Ticket #1</Pill>
@@ -592,37 +602,85 @@ export function TrackingPage({ state = 'working' }: { state?: 'working' | 'resol
 
 /* ---------------- Brian admin dashboard ---------------- */
 
+
+const SEGMENT_COLORS = [SAGE, '#7FA88C', ORANGE, '#E9B44C', '#5B8C6E', DEEP];
+function SegmentedScore({ ticket }: { ticket: SampleTicket }) {
+  return (
+    <div>
+      <div role="img" aria-label={`Score ${ticket.score} of 100: ${ticket.parts.map((x) => `${x.name} ${x.got} of ${x.max}`).join(', ')}`}
+        style={{ display: 'flex', gap: 3 }}>
+        {ticket.parts.map((part, i) => (
+          <span key={part.name} title={`${part.name}: ${part.got}/${part.max}`}
+            style={{ flex: part.max, height: 10, borderRadius: 99, background: PAGE_BG, border: `1px solid ${CARD_BORDER}`, overflow: 'hidden' }}>
+            <span style={{ display: 'block', height: '100%', width: `${(part.got / part.max) * 100}%`, background: SEGMENT_COLORS[i] }} />
+          </span>
+        ))}
+      </div>
+      <p style={{ ...muted, fontSize: 11, margin: '5px 0 0' }}>
+        People 40 · Velocity 15 · Age 15 · Journey 15 · Quick Win 10 · Confidence 5
+      </p>
+    </div>
+  );
+}
+
+function sourceIcon(source: string): keyof typeof ICON_PATHS {
+  if (source.includes('LinkedIn')) return 'work';
+  if (source === 'X') return 'label';
+  if (source.includes('Feedback')) return 'chat_bubble';
+  if (source.includes('Slack')) return 'chat_bubble';
+  if (source.includes('Clarity')) return 'visibility';
+  if (source.includes('Email')) return 'mail';
+  return 'web';
+}
+
 function TicketCard({ ticket }: { ticket: SampleTicket }) {
   return (
     <article style={{ ...card, padding: 14, borderRadius: 12 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <Pill bg={DEEP} fg={CREAM}>#{ticket.id}</Pill>
         <SeverityPill sev={ticket.sev} />
-        <Pill bg={SAGE_TINT} fg={DEEP}>{ticket.type}</Pill>
+        <Pill bg={ticket.type === 'Bug' || ticket.type === 'Privacy' ? ORANGE : SAGE_TINT} fg={ticket.type === 'Bug' || ticket.type === 'Privacy' ? '#FFFFFF' : DEEP}>{ticket.type}</Pill>
         <span style={{ marginLeft: 'auto', fontWeight: 800, fontSize: 18 }}>
           {ticket.score}<span style={{ ...muted, fontSize: 12, fontWeight: 600 }}>/100</span>
         </span>
       </div>
-      <h3 style={{ fontSize: 15.5, margin: '9px 0 6px', lineHeight: 1.35 }}>{ticket.title}</h3>
+      <h3 style={{ fontFamily: serif, fontSize: 17, margin: '9px 0 6px', lineHeight: 1.35, color: TITLE }}>{ticket.title}</h3>
       <p style={{ ...muted, fontSize: 13, margin: '0 0 8px' }}>
-        {ticket.source} · {ticket.people} {ticket.people === 1 ? 'Person' : 'People'} Affected
+        <Icon name={sourceIcon(ticket.source)} size={16} /> {ticket.source} · {ticket.people} {ticket.people === 1 ? 'Person' : 'People'} Affected
       </p>
-      <ScoreBars ticket={ticket} compact />
+      <SegmentedScore ticket={ticket} />
       <p style={{ fontSize: 13, fontWeight: 700, color: clockColor(ticket.clockState), margin: '9px 0 0' }}>
         48-Hour Clock: {ticket.clock}
       </p>
       {ticket.note && <p style={{ ...muted, fontSize: 12.5, margin: '4px 0 0' }}>{ticket.note}</p>}
+      <div style={{ display: 'flex', marginTop: 10 }}>
+        <button type="button" aria-label={`Move ticket ${ticket.id} to previous lane`}
+          style={{ ...ghostBtn, padding: '4px 10px', borderRadius: 999, fontSize: 12.5 }}>
+          <Icon name="chevron_left" size={16} /> Lane
+        </button>
+        <button type="button" aria-label={`Move ticket ${ticket.id} to next lane`}
+          style={{ ...ghostBtn, padding: '4px 10px', borderRadius: 999, fontSize: 12.5, marginLeft: 'auto' }}>
+          Lane <Icon name="chevron_right" size={16} />
+        </button>
+      </div>
     </article>
   );
 }
 
+const LANE_ICONS: Record<string, keyof typeof ICON_PATHS> = {
+  Now: 'bolt', Next: 'arrow_forward', Later: 'schedule', Watch: 'visibility',
+  'Needs Brian': 'person', 'Needs User': 'chat_bubble',
+};
 function Lane({ name, rule, tickets }: { name: string; rule: string; tickets: SampleTicket[] }) {
   return (
     <section aria-label={`${name} lane`} style={{ minWidth: 300, flex: '1 1 300px' }}>
-      <h2 style={{ ...h2, marginBottom: 2 }}>
-        {name} <span style={{ ...muted, fontSize: 14, fontWeight: 600 }}>· {tickets.length}</span>
-      </h2>
-      <p style={{ ...muted, fontSize: 12.5, margin: '0 0 10px' }}>{rule}</p>
+      <div style={{ background: PALE, border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: '10px 14px', marginBottom: 12 }}>
+        <h2 style={{ ...h2, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ color: name === 'Now' ? ORANGE : SAGE }}><Icon name={LANE_ICONS[name]} /></span>
+          {name} <span style={{ ...muted, fontSize: 14, fontWeight: 600 }}>· {tickets.length}</span>
+        </h2>
+        <p style={{ ...muted, fontSize: 12.5, margin: '3px 0 0' }}>{rule}</p>
+      </div>
       <div style={{ display: 'grid', gap: 12 }}>
         {tickets.map((t) => <TicketCard key={t.id} ticket={t} />)}
       </div>
@@ -631,20 +689,21 @@ function Lane({ name, rule, tickets }: { name: string; rule: string; tickets: Sa
 }
 
 export function AdminDashboard() {
-  const strip: [string, string, string][] = [
-    ['Open Tickets', '14', 'Across 6 Lanes'],
-    ['P0 / P1', '4', '1 P0 Money Gate'],
-    ['48-Hour Breaches', '1', '2 More At Risk'],
-    ['Median First Reply', '6h 20m', 'Promise: 48 Hours'],
-    ['Median Resolution', '2.1 Days', 'P1 Median: 1.2 Days'],
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const strip: [string, string, string, string][] = [
+    ['Open Tickets', '14', 'Across 6 Lanes', 'Target: Under 20'],
+    ['P0 / P1', '4', '1 P0 Money Gate', 'Target: Zero P0 Waiting'],
+    ['48-Hour At Risk', '3', '1 Breached · 2 At Risk', '24/7 Continuous Clock'],
+    ['Median First Reply', '6h 20m', 'Promise: 48 Hours', 'Target: Under 24h'],
+    ['Median Resolution', '2.1 Days', 'P1 Median: 1.2 Days', 'Target: Under 3 Days'],
   ];
   return (
     <div style={page}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-        <TopNav active="All Tickets" />
+        <TopNav active="All Requests" />
         <DeskHeader title="Ticket Pipeline" />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {['All Tickets', 'Seekers', 'Talent Hunters', 'Recruiter Partners'].map((r, i) => (
+          {['All Requests', 'Seekers', 'Talent Hunters', 'Recruiter Partners'].map((r, i) => (
             <button key={r} type="button" aria-pressed={i === 0} style={{
               ...ghostBtn, padding: '8px 16px', borderRadius: 999,
               background: i === 0 ? p.primary : p.surface, color: i === 0 ? '#FFFFFF' : p.text,
@@ -652,18 +711,25 @@ export function AdminDashboard() {
             }}>{r}</button>
           ))}
           <span style={{ ...muted, fontSize: 13 }}>Role tabs filter the lanes. Lanes still order the work.</span>
-          <button type="button" style={{ ...ghostBtn, marginLeft: 'auto' }}>Settings</button>
+          <button type="button" onClick={() => setSettingsOpen(true)} style={{ ...ghostBtn, marginLeft: 'auto' }}>
+            <Icon name="settings" size={18} /> Settings
+          </button>
         </div>
 
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
           gap: 12, margin: '18px 0 26px',
         }}>
-          {strip.map(([name, value, sub]) => (
-            <div key={name} style={{ ...card, padding: 16, borderTop: `4px solid ${name.includes('Breach') ? RED : p.primary}` }}>
+          {strip.map(([name, value, sub, target]) => (
+            <div key={name} style={{
+              ...card, padding: 16,
+              borderTop: `4px solid ${name.includes('At Risk') ? ORANGE : SAGE}`,
+              background: name.includes('At Risk') ? '#FDF1E7' : '#FFFFFF',
+            }}>
               <div style={{ ...muted, fontSize: 12.5, fontWeight: 700, letterSpacing: 0.4 }}>{name.toUpperCase()}</div>
-              <div style={{ fontSize: 30, fontWeight: 800, margin: '2px 0' }}>{value}</div>
-              <div style={{ ...muted, fontSize: 13 }}>{sub}</div>
+              <div style={{ fontSize: 30, fontWeight: 800, margin: '2px 0', color: name.includes('At Risk') ? ORANGE : TITLE }}>{value}</div>
+              <div style={{ ...muted, fontSize: 13, marginBottom: 8 }}>{sub}</div>
+              <Pill bg={PALE} fg={DEEP}>{target}</Pill>
             </div>
           ))}
         </div>
@@ -707,19 +773,21 @@ export function AdminDashboard() {
               <thead>
                 <tr style={{ textAlign: 'left' }}>
                   <th style={{ padding: '6px 8px 6px 0' }}>Severity</th>
+                  <th style={{ padding: '6px 8px' }}>Open</th>
                   <th style={{ padding: '6px 8px' }}>First Reply Median / P90</th>
                   <th style={{ padding: '6px 0' }}>Resolution Median / P90</th>
                 </tr>
               </thead>
               <tbody>
                 {[
-                  ['P0', '22m / 1h 10m', '9h / 1.4 Days'],
-                  ['P1', '3h 05m / 19h', '1.2 Days / 3.8 Days'],
-                  ['P2', '7h 40m / 31h', '2.6 Days / 6.1 Days'],
-                  ['P3', '12h / 44h', '4.0 Days / 9.5 Days'],
-                ].map(([sev, reply, res]) => (
+                  ['P0', '1', '22m / 1h 10m', '9h / 1.4 Days'],
+                  ['P1', '3', '3h 05m / 19h', '1.2 Days / 3.8 Days'],
+                  ['P2', '6', '7h 40m / 31h', '2.6 Days / 6.1 Days'],
+                  ['P3', '4', '12h / 44h', '4.0 Days / 9.5 Days'],
+                ].map(([sev, open, reply, res]) => (
                   <tr key={sev} style={{ borderTop: `1px solid ${p.border}` }}>
                     <td style={{ padding: '7px 8px 7px 0', fontWeight: 800 }}>{sev}</td>
+                    <td style={{ padding: '7px 8px' }}>{open}</td>
                     <td style={{ padding: '7px 8px' }}>{reply}</td>
                     <td style={{ padding: '7px 0' }}>{res}</td>
                   </tr>
@@ -727,12 +795,40 @@ export function AdminDashboard() {
               </tbody>
             </table>
             <p style={{ ...muted, fontSize: 13, marginBottom: 0 }}>
-              Aging: 9 under 48 hours, 3 at 2-7 days, 2 over 7 days.
+              Reply clock runs 24/7 continuous, no weekend pause. Aging: 9 under 48 hours, 3 at 2-7 days, 2 over 7 days.
               Reopen rate 6%. Oldest Now ticket: 1d 4h.
             </p>
           </section>
         </div>
         <SupportFooter />
+        {settingsOpen && (
+          <div style={{
+            position: 'fixed', inset: 0, background: 'rgba(24, 38, 30, 0.45)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 20,
+          }}>
+            <div role="dialog" aria-label="Support settings" style={{ ...card, maxWidth: 560, width: '100%', padding: 28 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <h2 style={{ ...h2, margin: 0 }}>Support Settings</h2>
+                <button type="button" aria-label="Close settings" onClick={() => setSettingsOpen(false)}
+                  style={{ ...ghostBtn, marginLeft: 'auto', borderRadius: 999, width: 38, height: 38, padding: 0 }}>
+                  <Icon name="close" />
+                </button>
+              </div>
+              <p style={{ ...muted }}>
+                Every rule is configurable at its approved baseline default:
+                weights, bands, WIP, escalation 5/10/25, autonomy, routing,
+                notifications, 14-day reopen. Reply clock baseline is
+                24/7 continuous, no weekend pause.
+              </p>
+              <ul style={{ lineHeight: 1.8, paddingLeft: 20 }}>
+                <li>Weights: People 40 · Velocity 15 · Age 15 · Journey 15 · Quick Win 10 · Confidence 5</li>
+                <li>Bands: Now 80+ · Next 65-79 · Later 40-64 · Watch under 40</li>
+                <li>Settings Version 7 · versioned and audited</li>
+              </ul>
+              <button type="button" style={primaryBtn}>Open Full Settings</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -757,7 +853,7 @@ export function TicketDetail() {
   return (
     <div style={page}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
-        <SupportLockup subline="TICKET.JOBHUNTER07.COM · BRIAN ONLY" />
+        <SupportLockup subline="SUPPORT.JOBHUNTER07.COM · BRIAN ONLY" />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <Pill bg={DEEP} fg={CREAM}>Ticket #1</Pill>
           <SeverityPill sev={t.sev} />
@@ -909,8 +1005,8 @@ export function TicketSettings() {
   return (
     <div style={page}>
       <div style={{ maxWidth: 920, margin: '0 auto' }}>
-        <SupportLockup subline="TICKET.JOBHUNTER07.COM · BRIAN ONLY" />
-        <h1 style={h1}>Ticket Settings</h1>
+        <SupportLockup subline="SUPPORT.JOBHUNTER07.COM · BRIAN ONLY" />
+        <h1 style={h1}>Support Settings</h1>
         <p style={{ ...muted, marginTop: 0, maxWidth: 720 }}>
           Every rule is a setting. The values below are the approved baseline
           defaults; Brian can change any of them here, and nothing is buried
@@ -1003,6 +1099,9 @@ export function TicketSettings() {
           <SettingRow name="First Reply Promise" plain="A human first reply on every ticket, shown on the dashboard aging buckets.">
             <Num value={48} unit="hours" ariaLabel="First reply promise in hours" />
           </SettingRow>
+          <SettingRow name="Reply Clock Runs" plain="Brian decided Dec 22, 2026: 24/7 continuous, no weekend pause. Configurable here if that ever changes.">
+            <Select value="24/7 Continuous" options={['24/7 Continuous', 'Business Days Only']} ariaLabel="Reply clock schedule" />
+          </SettingRow>
           <SettingRow name="Reopen Window" plain="Resolved tickets wait for the reporter's word this long, then auto-close. The reopen link works any time after.">
             <Num value={14} unit="days" ariaLabel="Reopen window in days" />
           </SettingRow>
@@ -1084,7 +1183,7 @@ export function TicketSettings() {
 
 /* ---------------- Reference chrome: top nav, desk header, footer ---------------- */
 
-const NAV_ITEMS = ['All Tickets', 'Seekers', 'Talent Hunters', 'Recruiter Partners', 'Knowledge Base'];
+const NAV_ITEMS = ['All Requests', 'Seekers', 'Talent Hunters', 'Recruiter Partners', 'Knowledge Base'];
 
 export function TopNav({ active }: { active: string }) {
   return (
@@ -1097,7 +1196,7 @@ export function TopNav({ active }: { active: string }) {
         <div>
           <div style={{ fontFamily: serif, fontWeight: 800, fontSize: 22, lineHeight: 1.1 }}>JobHunter07</div>
           <div style={{ color: ORANGE, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>
-            TICKET.JOBHUNTER07.COM
+            SUPPORT.JOBHUNTER07.COM
           </div>
         </div>
       </div>
@@ -1114,7 +1213,7 @@ export function TopNav({ active }: { active: string }) {
         ))}
       </nav>
       <button type="button" style={{ ...primaryBtn, borderRadius: 999, padding: '12px 22px' }}>
-        <Icon name="add" /> New Ticket
+        <Icon name="add" /> New Support Request
       </button>
     </header>
   );
@@ -1183,7 +1282,7 @@ export function QueueDesk() {
   return (
     <div style={page}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-        <TopNav active="All Tickets" />
+        <TopNav active="All Requests" />
         <DeskHeader title="Active Role & Account Queue" />
         <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <section aria-label="Ticket queue" style={{ ...card, flex: '1 1 360px', maxWidth: 480, padding: 16 }}>
@@ -1381,7 +1480,7 @@ export function KnowledgeBase() {
 
 /* ---------------- Quick New Ticket modal (admin variant) ---------------- */
 
-export function QuickNewTicket() {
+export function QuickNewTicket({ variant = 'public' }: { variant?: 'public' | 'admin' }) {
   const [role, setRole] = useState('Seeker');
   const [priority, setPriority] = useState('Normal');
   const [toast, setToast] = useState('');
@@ -1392,14 +1491,14 @@ export function QuickNewTicket() {
         <div style={{
           background: 'rgba(30, 58, 44, 0.28)', borderRadius: 20, padding: '36px 16px',
         }}>
-          <div role="dialog" aria-label="Open a new trail ticket" style={{
+          <div role="dialog" aria-label="Open a new support request" style={{
             ...card, maxWidth: 720, margin: '0 auto', borderRadius: 20, padding: 30,
             boxShadow: '0 24px 60px rgba(30, 58, 44, 0.35)',
           }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <div>
                 <p style={{ color: ORANGE, fontWeight: 800, letterSpacing: 1.4, fontSize: 12, margin: '0 0 4px' }}>
-                  OPEN A NEW TRAIL TICKET
+                  OPEN A NEW SUPPORT REQUEST
                 </p>
                 <h1 style={{ fontFamily: serif, fontSize: 32, margin: 0 }}>How Can We Help With The Hunt?</h1>
               </div>
@@ -1457,20 +1556,142 @@ export function QuickNewTicket() {
               Triage sets the real severity. Marking High never jumps a blocked user.
             </p>
 
+            {variant === 'admin' && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+                <div>
+                  <label style={label} htmlFor="qt-lane">Lane</label>
+                  <select id="qt-lane" style={input} defaultValue="Next">
+                    {['Now', 'Next', 'Later', 'Watch', 'Needs Brian', 'Needs User'].map((l) => <option key={l}>{l}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={label} htmlFor="qt-source">Source</label>
+                  <select id="qt-source" style={input} defaultValue="Public Form">
+                    {['Public Form', 'LinkedIn DM', 'X', 'Slack', 'Feedback Votes', 'Clarity Signal', 'Email'].map((x) => <option key={x}>{x}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={label} htmlFor="qt-people">People Affected</label>
+                  <input id="qt-people" style={input} type="number" defaultValue={1} min={1} />
+                </div>
+              </div>
+            )}
             <label style={label} htmlFor="qt-details">Details</label>
             <textarea id="qt-details" style={{ ...input, minHeight: 110, resize: 'vertical' }}
               placeholder="Share the role link, pay floor rule, or workspace detail..." />
 
             <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button type="button" style={{ ...ghostBtn, borderRadius: 999, padding: '12px 24px' }}>Cancel</button>
-              <button type="button" onClick={() => setToast('Ticket submitted. First reply within 48 hours.')}
+              <button type="button" onClick={() => setToast('Support request submitted. First reply within 48 hours, 24/7 clock.')}
                 style={{ ...primaryBtn, borderRadius: 999, padding: '13px 28px' }}>
-                <Icon name="check" /> Submit Ticket
+                <Icon name="check" /> Submit Request
               </button>
             </div>
           </div>
         </div>
         <SupportFooter />
+        {toast && <Toast message={toast} />}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Ticket drawer (admin triage overview) ---------------- */
+
+export function TicketDrawer() {
+  const t = TICKET_ONE;
+  const [lane, setLane] = useState('Watch');
+  const [toast, setToast] = useState('');
+  return (
+    <div style={page}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', position: 'relative' }}>
+        <TopNav active="All Requests" />
+        <DeskHeader title="Ticket Pipeline" />
+        <p style={{ ...muted, maxWidth: 640 }}>
+          The drawer opens over the lanes. Lane, score, people, and clock stay
+          in view while Brian or Tom works the ticket.
+        </p>
+        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', opacity: 0.45 }} aria-hidden="true">
+          <Lane name="Now" rule="Gates + 80 And Up" tickets={NOW} />
+          <Lane name="Watch" rule="Under 40 + Feature Requests" tickets={WATCH} />
+        </div>
+
+        <aside aria-label="Ticket drawer" style={{
+          position: 'absolute', top: 0, right: 0, width: 'min(480px, 94vw)',
+          background: '#FFFFFF', border: `1px solid ${CARD_BORDER}`, borderRadius: 20,
+          padding: 24, boxShadow: '0 24px 60px rgba(24, 38, 30, 0.30)', boxSizing: 'border-box',
+        }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Pill bg={DEEP} fg={CREAM}>Ticket #1</Pill>
+            <SeverityPill sev={t.sev} />
+            <Pill bg={ORANGE} fg="#FFFFFF">Bug</Pill>
+            <button type="button" aria-label="Close drawer" style={{
+              ...ghostBtn, marginLeft: 'auto', borderRadius: 999, width: 38, height: 38, padding: 0,
+            }}><Icon name="close" /></button>
+          </div>
+          <h2 style={{ fontFamily: serif, fontSize: 26, lineHeight: 1.25, margin: '14px 0 6px', color: TITLE }}>
+            {t.title}
+          </h2>
+          <p style={{ ...muted, margin: '0 0 16px', fontSize: 14 }}>
+            <Icon name="work" size={16} /> LinkedIn DM · Benjamin, first name only ·
+            received Dec 22, 5:32 PM ET
+          </p>
+
+          <span style={{ ...label, marginTop: 0 }}>Lane</span>
+          <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+            {['Now', 'Next', 'Later', 'Watch', 'Needs Brian', 'Needs User'].map((l) => (
+              <button key={l} type="button" aria-pressed={lane === l} onClick={() => setLane(l)}
+                style={{
+                  ...ghostBtn, padding: '7px 13px', borderRadius: 999, fontSize: 13,
+                  background: lane === l ? SAGE : '#FFFFFF',
+                  color: lane === l ? '#FFFFFF' : TITLE,
+                  border: `1px solid ${lane === l ? SAGE : CARD_BORDER}`,
+                }}>{l}</button>
+            ))}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, margin: '18px 0' }}>
+            {[['Triage Score', '34/100'], ['People Affected', '1'], ['48-Hour Clock', 'Replied 4h 12m']].map(([k, v]) => (
+              <div key={k} style={{ background: PALE, border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 12 }}>
+                <div style={{ ...muted, fontSize: 11, fontWeight: 800, letterSpacing: 0.8 }}>{k.toUpperCase()}</div>
+                <div style={{ fontWeight: 800, fontSize: 17, marginTop: 3 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+          <SegmentedScore ticket={t} />
+
+          <h3 style={{ fontFamily: serif, fontSize: 19, margin: '20px 0 8px', color: TITLE }}>Notes</h3>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div style={{ background: PALE, border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 13 }}>
+              <p style={{ margin: '0 0 3px' }}><strong>Tom</strong> <span style={muted}>· Dec 22, 9:31 PM ET</span></p>
+              <p style={{ margin: 0, fontSize: 14.5 }}>
+                Reproduced. Quick-win slot: contrast fix under one hour.
+                bot:tom claimed, bot:qa verifies after the fix.
+              </p>
+            </div>
+            <div style={{ border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 13 }}>
+              <p style={{ margin: '0 0 3px' }}><strong>Brian</strong> <span style={muted}>· Dec 22, 9:40 PM ET</span></p>
+              <p style={{ margin: 0, fontSize: 14.5 }}>
+                First real ticket. Fix it, verify live, reply in the same
+                LinkedIn thread.
+              </p>
+            </div>
+          </div>
+
+          <label style={label} htmlFor="drawer-reply">Admin Reply</label>
+          <textarea id="drawer-reply" style={{ ...input, minHeight: 96, resize: 'vertical' }}
+            placeholder="Write a clear update for Benjamin..." />
+          <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setToast('Ticket #1 resolved. Benjamin has 14 days to reopen.')}
+              style={{ ...ghostBtn, borderRadius: 999, padding: '11px 20px' }}>
+              <Icon name="check_circle" /> Resolve
+            </button>
+            <button type="button" onClick={() => setToast('Reply sent to Benjamin on LinkedIn.')}
+              style={{ ...primaryBtn, borderRadius: 999, marginLeft: 'auto', padding: '12px 22px' }}>
+              <Icon name="send" size={18} /> Send Reply
+            </button>
+          </div>
+        </aside>
         {toast && <Toast message={toast} />}
       </div>
     </div>
