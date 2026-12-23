@@ -885,7 +885,7 @@ const LANE_ACCENTS: Record<string, string> = {
 };
 function Lane({ name, rule, tickets }: { name: string; rule: string; tickets: SampleTicket[] }) {
   return (
-    <section aria-label={`${name} lane`} style={{ minWidth: 300, flex: '1 1 300px' }}>
+    <section aria-label={`${name} lane`} style={{ minWidth: 260, flex: '1 1 260px', background: CARD, border: `1px solid ${CARD_BORDER}`, borderRadius: 18, padding: 12 }}>
       <div style={{ background: PALE, border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: '10px 14px', marginBottom: 12 }}>
         <h2 style={{ ...h2, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ color: LANE_ACCENTS[name] }}><Icon name={LANE_ICONS[name]} /></span>
@@ -912,17 +912,17 @@ export function AdminDashboard({ theme, preset, palette, mode, radius, density, 
   return (
     <div style={{ ...page, ...themeVars({ preset, palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-        <TopNav active="All Requests" />
+        <TopNav active="All Tickets" />
         <DeskHeader title="Ticket Pipeline" />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {['All Requests', 'Seekers', 'Talent Hunters', 'Recruiter Partners'].map((r, i) => (
+          {['All Tickets (14)', 'Seekers (6)', 'Talent Hunters (4)', 'Recruiter Partners (2)', 'Internal / Untagged (2)'].map((r, i) => (
             <button key={r} type="button" aria-pressed={i === 0} style={{
               ...ghostBtn, padding: '8px 16px', borderRadius: 999,
               background: i === 0 ? SAGE : CARD, color: i === 0 ? ON_ACCENT : TITLE,
               border: `1px solid ${i === 0 ? SAGE : CARD_BORDER}`,
             }}>{r}</button>
           ))}
-          <span style={{ ...muted, fontSize: 13 }}>Role tabs filter the lanes. Lanes still order the work.</span>
+          <span style={{ ...muted, fontSize: 13 }}>Showing 14 of 14 open tickets. Resolved — pending confirmation sits in Needs Brian review.</span>
           <button type="button" onClick={() => setSettingsOpen(true)} style={{ ...ghostBtn, marginLeft: 'auto' }}>
             <Icon name="settings" size={18} /> Settings
           </button>
@@ -1410,7 +1410,7 @@ export function TicketSettings({ theme, preset, palette, mode, radius, density, 
 
 /* ---------------- Reference chrome: top nav, desk header, footer ---------------- */
 
-const NAV_ITEMS = ['All Requests', 'Seekers', 'Talent Hunters', 'Recruiter Partners', 'Knowledge Base'];
+const NAV_ITEMS = ['All Tickets', 'Seekers', 'Talent Hunters', 'Recruiter Partners', 'Knowledge Base'];
 
 export function TopNav({ active }: { active: string }) {
   return (
@@ -1509,7 +1509,7 @@ export function QueueDesk({ theme, preset, palette, mode, radius, density, font,
   return (
     <div style={{ ...page, ...themeVars({ preset, palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-        <TopNav active="All Requests" />
+        <TopNav active="All Tickets" />
         <DeskHeader title="Active Role & Account Queue" />
         <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <section aria-label="Ticket queue" style={{ ...card, flex: '1 1 360px', maxWidth: 480, padding: 16 }}>
@@ -1832,7 +1832,7 @@ export function TicketDrawer({ theme, preset, palette, mode, radius, density, fo
   return (
     <div style={{ ...page, ...themeVars({ preset, palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', position: 'relative' }}>
-        <TopNav active="All Requests" />
+        <TopNav active="All Tickets" />
         <DeskHeader title="Ticket Pipeline" />
         <p style={{ ...muted, maxWidth: 640 }}>
           The drawer opens over the lanes. Lane, score, people, and clock stay
@@ -2304,7 +2304,7 @@ export function ThemeExport({ theme, preset: presetProp, palette, mode: modeProp
   return (
     <div style={{ ...page, ...themeVars(effective) }}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
-        <TopNav active="All Requests" />
+        <TopNav active="All Tickets" />
         <DeskHeader title="Theme Export" />
         <p style={{ ...muted, maxWidth: 720 }}>
           Every Support color is changeable. Pick Balanced Stone, Sage
