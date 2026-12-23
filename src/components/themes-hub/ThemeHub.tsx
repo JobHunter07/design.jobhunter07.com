@@ -158,6 +158,19 @@ export function PresetGallery({ initial = 'sage-trailhead' }: { initial?: string
             }}>
             <Swatches theme={preset} />
             {preset.name}
+            {preset.description && (
+              <span style={{ fontWeight: 400, fontSize: 13 }}>{preset.description}</span>
+            )}
+            {preset.motif === 'snow' && (
+              <span aria-hidden="true" data-jh-motif="snow" style={{
+                display: 'block', height: 14,
+                backgroundImage:
+                  'radial-gradient(circle, #2E6B45 1.6px, transparent 1.7px), ' +
+                  'radial-gradient(circle, #8A5A00 1.3px, transparent 1.4px)',
+                backgroundSize: '26px 14px, 38px 14px',
+                backgroundPosition: '0 0, 13px 7px', opacity: 0.55,
+              }} />
+            )}
             {id === selected && <span><Icon name="check" size={16} /> Applied</span>}
           </button>
         ))}

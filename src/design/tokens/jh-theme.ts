@@ -38,6 +38,11 @@ export interface JhTheme {
   radius: number;
   density: JhDensity;
   font: JhFontPairing;
+  /** Optional preset copy/motif (Christmas gift preset, themes#7). */
+  description?: string;
+  motif?: 'snow';
+  /** Opt-in presets are selectable only — never a default. */
+  optIn?: boolean;
 }
 
 export const JH_PRESETS: Record<string, JhTheme> = {
@@ -63,6 +68,18 @@ export const JH_PRESETS: Record<string, JhTheme> = {
       canvas: '#F3F5F7', card: '#FFFFFF', recessed: '#E9EEF2', border: '#CFD8E0',
       ink: '#172029', muted: '#536270', cta: '#C75109', secondary: '#3B5875',
       sage: '#446B54', ochre: '#B57A1C', plum: '#5C5373',
+    },
+  },
+  // Christmas (Brian Dec 23 2026, themes#7): pine/sage + orange-gold,
+  // snow motif, opt-in only — JH_DEFAULT_THEME stays Sage Trailhead.
+  'give-the-gift-of-hunting': {
+    name: 'Give the Gift of Hunting', radius: 20, density: 'comfortable',
+    font: 'serif-sans', motif: 'snow', optIn: true,
+    description: 'Give the Gift of Hunting — help keep seekers free forever. Pine, sage and orange-gold under fresh snow.',
+    tokens: {
+      canvas: '#F7FAF5', card: '#FFFFFF', recessed: '#E3EFE2', border: '#A9C6AE',
+      ink: '#10231A', muted: '#3F5A48', cta: '#B84A06', secondary: '#2F5D50',
+      sage: '#2E6B45', ochre: '#8A5A00', plum: '#7A2E35',
     },
   },
   dark: {
