@@ -17,6 +17,18 @@ import { theme } from '../../design/tokens/theme';
  * first real ticket (Benjamin, LinkedIn DM, first name only). */
 
 const p = theme.light.palette;
+/* Gemini React tokens (Brian, Dec 22, 2026 10:25 PM ET): page #F5F7F6,
+ * card #FFFFFF 20px radius 1px #C9DCCF, pale sage #F5F9F6, primary sage
+ * #446B54, burnt orange #C75109, title #18261E, meta #5B6B62. DM Serif
+ * Display Title Case headings, DM Sans body, Material Symbols Outlined
+ * icons only (inline SVG paths, no network font). */
+const PAGE_BG = '#F5F7F6';
+const CARD_BORDER = '#C9DCCF';
+const PALE = '#F5F9F6';
+const SAGE = '#446B54';
+const ORANGE = '#C75109';
+const TITLE = '#18261E';
+const META = '#5B6B62';
 const DEEP = '#1E3A2C';
 const SAGE_TINT = '#DCE7D8';
 const CREAM = '#F7F1E3';
@@ -24,22 +36,22 @@ const RED = '#B3261E';
 const RED_BG = '#FDECEC';
 const AMBER = '#8A5A12';
 const AMBER_BG = '#FBF0D9';
-const GREEN_BG = '#E4F0E2';
+const GREEN_BG = PALE;
 
 const font = "'DM Sans', system-ui, sans-serif";
 const serif = "'DM Serif Display', Georgia, serif";
 
 const page: CSSProperties = {
-  background: p.bg, color: p.text, fontFamily: font,
+  background: PAGE_BG, color: TITLE, fontFamily: font,
   padding: 28, boxSizing: 'border-box', minHeight: '100%',
 };
 const card: CSSProperties = {
-  background: p.surface, border: `1px solid ${p.border}`,
-  borderRadius: 16, padding: 22, boxSizing: 'border-box',
+  background: '#FFFFFF', border: `1px solid ${CARD_BORDER}`,
+  borderRadius: 20, padding: 22, boxSizing: 'border-box',
 };
-const h1: CSSProperties = { fontFamily: serif, fontSize: 32, margin: '0 0 6px', lineHeight: 1.15 };
-const h2: CSSProperties = { fontSize: 19, margin: '0 0 10px' };
-const muted: CSSProperties = { color: p.mutedText };
+const h1: CSSProperties = { fontFamily: serif, fontSize: 32, margin: '0 0 6px', lineHeight: 1.15, color: TITLE };
+const h2: CSSProperties = { fontFamily: serif, fontSize: 21, margin: '0 0 10px', color: TITLE };
+const muted: CSSProperties = { color: META };
 const label: CSSProperties = { display: 'block', fontWeight: 700, margin: '16px 0 6px' };
 const input: CSSProperties = {
   width: '100%', padding: '12px 14px', borderRadius: 10, fontSize: 16,
@@ -48,7 +60,7 @@ const input: CSSProperties = {
 };
 const primaryBtn: CSSProperties = {
   padding: '13px 26px', borderRadius: 10, border: 'none', cursor: 'pointer',
-  background: p.secondary, color: '#FFFFFF', fontWeight: 700, fontSize: 16, fontFamily: font,
+  background: ORANGE, color: '#FFFFFF', fontWeight: 700, fontSize: 16, fontFamily: font,
 };
 const ghostBtn: CSSProperties = {
   padding: '12px 20px', borderRadius: 10, cursor: 'pointer', fontFamily: font,
@@ -78,7 +90,7 @@ export function SupportLockup({ subline }: { subline: string }) {
       <CompassMark />
       <div>
         <div style={{ fontFamily: serif, fontWeight: 800, fontSize: 22, lineHeight: 1.1 }}>JobHunter07</div>
-        <div style={{ color: p.secondary, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>{subline}</div>
+        <div style={{ color: ORANGE, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>{subline}</div>
       </div>
     </div>
   );
@@ -98,6 +110,45 @@ function SeverityPill({ sev }: { sev: string }) {
   if (sev === 'P1') return <Pill bg={RED_BG} fg={RED}>P1 · Blocked</Pill>;
   if (sev === 'P2') return <Pill bg={AMBER_BG} fg={AMBER}>P2 · Degraded</Pill>;
   return <Pill bg={SAGE_TINT} fg={DEEP}>P3 · Minor</Pill>;
+}
+
+
+/* Material Symbols Outlined, inline SVG paths (no network font). */
+const ICON_PATHS: Record<string, string> = {
+  search: 'M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  check: 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  check_circle: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  send: 'M2.01 21 23 12 2.01 3 2 10l15 2-15 2z',
+  schedule: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+  flag: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z',
+  label: 'M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16zM6.5 8C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5 7.33 8 6.5 8z',
+  explore: 'M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1 1.1-.49 1.1-1.1-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z',
+  add_box: 'M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z',
+  arrow_forward: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
+};
+
+export function Icon({ name, size = 20 }: { name: keyof typeof ICON_PATHS; size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"
+      style={{ fill: 'currentColor', flex: 'none', verticalAlign: '-4px' }}>
+      <path d={ICON_PATHS[name]} />
+    </svg>
+  );
+}
+
+export function Toast({ message }: { message: string }) {
+  return (
+    <div role="status" style={{
+      position: 'fixed', left: '50%', bottom: 26, transform: 'translateX(-50%)',
+      background: DEEP, color: CREAM, borderRadius: 999, padding: '13px 22px',
+      display: 'flex', gap: 10, alignItems: 'center', fontWeight: 700, fontSize: 15,
+      boxShadow: '0 16px 40px rgba(24, 38, 30, 0.35)', zIndex: 10, maxWidth: '92vw',
+    }}>
+      <Icon name="check_circle" /> {message}
+    </div>
+  );
 }
 
 /* ---------------- Sample data ---------------- */
@@ -256,7 +307,7 @@ function WizardShell({ step, children }: { step: WizardStep; children: ReactNode
           {STEP_ORDER.map((s, i) => (
             <span key={s} style={{
               flex: 1, height: 8, borderRadius: 99,
-              background: i <= idx ? p.secondary : SAGE_TINT,
+              background: i <= idx ? ORANGE : SAGE_TINT,
             }} />
           ))}
         </div>
@@ -434,9 +485,9 @@ function StatusTimeline({ current }: { current: number }) {
           <span aria-hidden="true" style={{
             width: 26, height: 26, borderRadius: 99, flex: 'none', fontSize: 13, fontWeight: 800,
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            background: i < current ? p.primary : i === current ? p.secondary : SAGE_TINT,
+            background: i < current ? SAGE : i === current ? ORANGE : SAGE_TINT,
             color: i <= current ? '#FFFFFF' : DEEP,
-          }}>{i < current ? '✓' : i + 1}</span>
+          }}>{i < current ? <Icon name="check" size={15} /> : i + 1}</span>
           <span style={{ fontWeight: i === current ? 800 : 500, color: i > current ? p.mutedText : p.text }}>
             {s}{i === current ? ' · You Are Here' : ''}
           </span>
@@ -871,7 +922,7 @@ export function TicketSettings() {
         }}>
           <strong>Settings Version 7</strong> · Last changed by Brian, Dec 22, 2026.
           Every change is versioned and audited, and each ticket keeps the
-          rules it was triaged under. <a href="#history" style={{ color: p.secondary, fontWeight: 700 }}>View Change History</a>
+          rules it was triaged under. <a href="#history" style={{ color: ORANGE, fontWeight: 700 }}>View Change History</a>
         </div>
 
         <SettingsSection title="Triage Score Weights"
@@ -1039,13 +1090,13 @@ export function TopNav({ active }: { active: string }) {
   return (
     <header style={{
       display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap',
-      paddingBottom: 14, marginBottom: 22, borderBottom: `2px solid ${p.secondary}`,
+      paddingBottom: 14, marginBottom: 22, borderBottom: `2px solid ${ORANGE}`,
     }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <CompassMark />
         <div>
           <div style={{ fontFamily: serif, fontWeight: 800, fontSize: 22, lineHeight: 1.1 }}>JobHunter07</div>
-          <div style={{ color: p.secondary, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>
+          <div style={{ color: ORANGE, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>
             TICKET.JOBHUNTER07.COM
           </div>
         </div>
@@ -1058,12 +1109,12 @@ export function TopNav({ active }: { active: string }) {
               padding: '8px 12px', textDecoration: 'none', fontSize: 15,
               fontWeight: item === active ? 800 : 500,
               color: item === active ? p.text : p.mutedText,
-              borderBottom: item === active ? `3px solid ${p.secondary}` : '3px solid transparent',
+              borderBottom: item === active ? `3px solid ${ORANGE}` : '3px solid transparent',
             }}>{item}</a>
         ))}
       </nav>
       <button type="button" style={{ ...primaryBtn, borderRadius: 999, padding: '12px 22px' }}>
-        + New Ticket
+        <Icon name="add" /> New Ticket
       </button>
     </header>
   );
@@ -1073,7 +1124,7 @@ export function DeskHeader({ title }: { title: string }) {
   return (
     <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 18 }}>
       <div>
-        <p style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.4, fontSize: 12.5, margin: '0 0 4px' }}>
+        <p style={{ color: ORANGE, fontWeight: 800, letterSpacing: 1.4, fontSize: 12.5, margin: '0 0 4px' }}>
           SUPPORT &amp; TRIAGE DESK
         </p>
         <h1 style={{ ...h1, margin: 0 }}>{title}</h1>
@@ -1094,7 +1145,7 @@ export function SupportFooter() {
       fontSize: 13.5, color: p.mutedText,
     }}>
       <span>
-        JobHunter07 Support Desk · Either side hunts, neither is prey, the
+        <Icon name="explore" size={18} /> JobHunter07 Support Desk · Either side hunts, neither is prey, the
         target is always the role.
       </span>
       <span style={{ marginLeft: 'auto' }}>
@@ -1127,6 +1178,7 @@ const CANNED = [
 export function QueueDesk() {
   const [filter, setFilter] = useState('All');
   const [draft, setDraft] = useState('');
+  const [toast, setToast] = useState('');
   const shown = QUEUE.filter((t) => filter === 'All' || t.status === filter);
   return (
     <div style={page}>
@@ -1135,9 +1187,10 @@ export function QueueDesk() {
         <DeskHeader title="Active Role & Account Queue" />
         <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <section aria-label="Ticket queue" style={{ ...card, flex: '1 1 360px', maxWidth: 480, padding: 16 }}>
-            <label style={{ display: 'block' }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center', border: `1px solid ${CARD_BORDER}`, borderRadius: 999, padding: '0 16px', background: '#FFFFFF' }}>
+              <Icon name="search" />
               <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Search tickets</span>
-              <input style={{ ...input, borderRadius: 999 }} placeholder="Search ticket ID, topic, or member..." />
+              <input style={{ ...input, border: 'none', padding: '12px 0' }} placeholder="Search ticket ID, topic, or member..." />
             </label>
             <div style={{ display: 'flex', gap: 8, margin: '14px 0', flexWrap: 'wrap' }}>
               {['All', 'Open', 'Waiting', 'Resolved'].map((f) => (
@@ -1162,7 +1215,7 @@ export function QueueDesk() {
                     <span style={{ ...muted, fontSize: 13.5 }}>· {t.role}</span>
                     <span style={{ marginLeft: 'auto' }}>
                       <Pill bg={t.status === 'Open' ? '#FFFFFF' : SAGE_TINT}
-                        fg={t.status === 'Open' ? p.secondary : DEEP}>{t.status}</Pill>
+                        fg={t.status === 'Open' ? ORANGE : DEEP}>{t.status}</Pill>
                     </span>
                   </div>
                   <h3 style={{ fontFamily: serif, fontSize: 17.5, margin: '7px 0 6px', lineHeight: 1.3 }}>{t.title}</h3>
@@ -1177,7 +1230,7 @@ export function QueueDesk() {
 
           <section aria-label="Ticket detail desk" style={{ ...card, flex: '2 1 520px', padding: 24 }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.2, fontSize: 12.5 }}>
+              <span style={{ color: ORANGE, fontWeight: 800, letterSpacing: 1.2, fontSize: 12.5 }}>
                 SEEKER SUPPORT
               </span>
               <span style={muted}>· #JH-1042</span>
@@ -1197,10 +1250,13 @@ export function QueueDesk() {
               display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14,
               background: GREEN_BG, border: `1px solid ${p.border}`, borderRadius: 14, padding: 16,
             }}>
-              {[['Reply SLA', '48-Hour Clock Active'], ['Trail Area', 'Role Alerts'], ['Priority', 'High Priority']].map(([k, v]) => (
-                <div key={k}>
-                  <div style={{ ...muted, fontSize: 11.5, fontWeight: 800, letterSpacing: 1 }}>{k.toUpperCase()}</div>
-                  <div style={{ fontWeight: 700, marginTop: 3 }}>{v}</div>
+              {([['schedule', 'Reply SLA', '48-Hour Clock Active'], ['label', 'Trail Area', 'Role Alerts'], ['flag', 'Priority', 'High Priority']] as const).map(([icon, k, v]) => (
+                <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                  <span style={{ color: SAGE, marginTop: 2 }}><Icon name={icon} /></span>
+                  <div>
+                    <div style={{ ...muted, fontSize: 11.5, fontWeight: 800, letterSpacing: 1 }}>{k.toUpperCase()}</div>
+                    <div style={{ fontWeight: 700, marginTop: 3 }}>{v}</div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1243,7 +1299,7 @@ export function QueueDesk() {
                 {CANNED.map((c) => (
                   <button key={c} type="button" onClick={() => setDraft((d) => (d ? `${d} ${c}.` : `${c}.`))}
                     style={{ ...ghostBtn, padding: '8px 14px', borderRadius: 999, fontSize: 13.5 }}>
-                    + {c}
+                    <Icon name="add_box" size={17} /> {c}
                   </button>
                 ))}
               </div>
@@ -1254,17 +1310,20 @@ export function QueueDesk() {
                   style={{ ...input, minHeight: 110, resize: 'vertical' }} />
               </label>
               <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-                <button type="button" style={{ ...ghostBtn, borderRadius: 999, padding: '12px 22px' }}>
-                  ✓ Resolve Ticket
+                <button type="button" onClick={() => setToast('Ticket #JH-1042 resolved. Marcus has 14 days to reopen.')}
+                  style={{ ...ghostBtn, borderRadius: 999, padding: '12px 22px' }}>
+                  <Icon name="check_circle" /> Resolve Ticket
                 </button>
-                <button type="button" style={{ ...primaryBtn, borderRadius: 999, marginLeft: 'auto' }}>
-                  Send Reply &amp; Mark Waiting
+                <button type="button" onClick={() => setToast('Reply sent to Marcus. Ticket marked Waiting.')}
+                  style={{ ...primaryBtn, borderRadius: 999, marginLeft: 'auto' }}>
+                  <Icon name="send" size={18} /> Send Reply &amp; Mark Waiting
                 </button>
               </div>
             </div>
           </section>
         </div>
         <SupportFooter />
+        {toast && <Toast message={toast} />}
       </div>
     </div>
   );
@@ -1301,14 +1360,14 @@ export function KnowledgeBase() {
           {GUIDES.map((g) => (
             <article key={g.title} style={{ ...card, padding: 26, borderRadius: 18 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.2, fontSize: 12 }}>{g.tag}</span>
+                <span style={{ color: ORANGE, fontWeight: 800, letterSpacing: 1.2, fontSize: 12 }}>{g.tag}</span>
                 <span style={{ marginLeft: 'auto' }}><Pill bg={GREEN_BG} fg={DEEP}>{g.mins}</Pill></span>
               </div>
               <h2 style={{ fontFamily: serif, fontSize: 25, lineHeight: 1.25, margin: '14px 0 8px' }}>{g.title}</h2>
               <p style={{ ...muted, margin: 0, lineHeight: 1.55 }}>{g.plain}</p>
               <p style={{ borderTop: `1px solid ${p.border}`, marginTop: 18, paddingTop: 14 }}>
-                <a href="#queue" style={{ color: p.secondary, fontWeight: 700, textDecoration: 'none' }}>
-                  Return to ticket queue →
+                <a href="#queue" style={{ color: ORANGE, fontWeight: 700, textDecoration: 'none' }}>
+                  Return to ticket queue <Icon name="arrow_forward" size={17} />
                 </a>
               </p>
             </article>
@@ -1325,6 +1384,7 @@ export function KnowledgeBase() {
 export function QuickNewTicket() {
   const [role, setRole] = useState('Seeker');
   const [priority, setPriority] = useState('Normal');
+  const [toast, setToast] = useState('');
   return (
     <div style={page}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
@@ -1338,14 +1398,14 @@ export function QuickNewTicket() {
           }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <div>
-                <p style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.4, fontSize: 12, margin: '0 0 4px' }}>
+                <p style={{ color: ORANGE, fontWeight: 800, letterSpacing: 1.4, fontSize: 12, margin: '0 0 4px' }}>
                   OPEN A NEW TRAIL TICKET
                 </p>
                 <h1 style={{ fontFamily: serif, fontSize: 32, margin: 0 }}>How Can We Help With The Hunt?</h1>
               </div>
               <button type="button" aria-label="Close" style={{
                 ...ghostBtn, marginLeft: 'auto', borderRadius: 999, width: 40, height: 40, padding: 0,
-              }}>✕</button>
+              }}><Icon name="close" /></button>
             </div>
 
             <span style={label}>Your Role In The Hunt</span>
@@ -1387,8 +1447,8 @@ export function QuickNewTicket() {
                 <button key={pr} type="button" aria-pressed={priority === pr} onClick={() => setPriority(pr)}
                   style={{
                     ...ghostBtn, padding: '5px 14px', borderRadius: 999, fontSize: 13.5,
-                    border: `2px solid ${priority === pr ? p.secondary : p.border}`,
-                    color: priority === pr ? p.secondary : p.text,
+                    border: `2px solid ${priority === pr ? ORANGE : CARD_BORDER}`,
+                    color: priority === pr ? ORANGE : TITLE,
                   }}>{pr}</button>
               ))}
             </div>
@@ -1403,13 +1463,15 @@ export function QuickNewTicket() {
 
             <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button type="button" style={{ ...ghostBtn, borderRadius: 999, padding: '12px 24px' }}>Cancel</button>
-              <button type="button" style={{ ...primaryBtn, borderRadius: 999, padding: '13px 28px' }}>
-                ✓ Submit Ticket
+              <button type="button" onClick={() => setToast('Ticket submitted. First reply within 48 hours.')}
+                style={{ ...primaryBtn, borderRadius: 999, padding: '13px 28px' }}>
+                <Icon name="check" /> Submit Ticket
               </button>
             </div>
           </div>
         </div>
         <SupportFooter />
+        {toast && <Toast message={toast} />}
       </div>
     </div>
   );

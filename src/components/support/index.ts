@@ -1,6 +1,8 @@
 export {
   AdminDashboard,
   DeskHeader,
+  Icon,
+  Toast,
   KnowledgeBase,
   QueueDesk,
   QuickNewTicket,
