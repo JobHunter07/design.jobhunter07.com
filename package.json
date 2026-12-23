@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "check:docs": "python3 scripts/check_docs_drift.py",
     "check:structure": "python3 scripts/check_structure.py",
-    "check:harness": "npm run check:docs && npm run check:structure && npx tsc --noEmit && npm run lint && npm run build-storybook"
+    "check:tracking": "python3 scripts/check_no_tracking.py",
+    "check:harness": "npm run check:docs && npm run check:structure && npm run check:tracking && npx tsc --noEmit && npm run lint && npm run build-storybook"
   },
   "dependencies": {
     "next": "16.4.6",
