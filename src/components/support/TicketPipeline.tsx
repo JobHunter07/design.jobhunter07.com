@@ -83,7 +83,31 @@ const FONT_PAIRINGS: Record<string, { heading: string; body: string }> = {
   serif: { heading: "'DM Serif Display', Georgia, serif", body: "Georgia, 'Times New Roman', serif" },
 };
 
-export function themeVars(options: SupportThemeOptions = {}): CSSProperties {
+export interface SupportColorProps {
+  colorPage?: string; colorCard?: string; colorRecessed?: string; colorBorder?: string;
+  colorInk?: string; colorMeta?: string; colorCta?: string; colorSage?: string;
+  colorSlate?: string; colorOchre?: string; colorPlum?: string; colorStone?: string;
+  colorDeep?: string; colorTint?: string; colorCream?: string;
+  colorDanger?: string; colorWarn?: string;
+  laneNow?: string; laneNext?: string; laneLater?: string; laneWatch?: string;
+  laneNeedsBrian?: string; laneNeedsUser?: string;
+  typeBug?: string; typePrivacy?: string; typeAccount?: string; typeBilling?: string;
+  typeMatching?: string; typeFeature?: string; typeQuestion?: string; typeInternal?: string;
+}
+const COLOR_PROP_TOKENS: Record<keyof SupportColorProps, string> = {
+  colorPage: 'page', colorCard: 'card', colorRecessed: 'pale', colorBorder: 'border',
+  colorInk: 'title', colorMeta: 'meta', colorCta: 'orange', colorSage: 'sage',
+  colorSlate: 'slate', colorOchre: 'ochre', colorPlum: 'plum', colorStone: 'stone',
+  colorDeep: 'deep', colorTint: 'tint', colorCream: 'cream',
+  colorDanger: 'danger', colorWarn: 'warn',
+  laneNow: 'laneNow', laneNext: 'laneNext', laneLater: 'laneLater', laneWatch: 'laneWatch',
+  laneNeedsBrian: 'laneNeedsBrian', laneNeedsUser: 'laneNeedsUser',
+  typeBug: 'typeBug', typePrivacy: 'typePrivacy', typeAccount: 'typeAccount',
+  typeBilling: 'typeBilling', typeMatching: 'typeMatching', typeFeature: 'typeFeature',
+  typeQuestion: 'typeQuestion', typeInternal: 'typeInternal',
+};
+
+export function themeVars(options: SupportThemeOptions & SupportColorProps = {}): CSSProperties {
   const palette = PALETTES[options.palette ?? 'gemini'] ?? PALETTES.gemini;
   const tokens = options.mode === 'dark' ? palette.dark : palette.light;
   const fonts = FONT_PAIRINGS[options.font ?? 'serif-sans'];
@@ -95,7 +119,19 @@ export function themeVars(options: SupportThemeOptions = {}): CSSProperties {
     '--sp-font-heading': fonts.heading,
     '--sp-font-body': fonts.body,
   };
-  for (const [k, v] of Object.entries(tokens)) vars[`--sp-${k}`] = v;
+  const merged: Tokens = {
+    ...tokens,
+    laneNow: tokens.sage, laneNext: tokens.slate, laneLater: tokens.stone,
+    laneWatch: tokens.plum, laneNeedsBrian: tokens.orange, laneNeedsUser: tokens.ochre,
+    typeBug: tokens.orange, typePrivacy: tokens.plum, typeAccount: tokens.slate,
+    typeBilling: tokens.ochre, typeMatching: tokens.sage, typeFeature: tokens.stone,
+    typeQuestion: tokens.seg2, typeInternal: tokens.deep,
+  };
+  for (const [prop, token] of Object.entries(COLOR_PROP_TOKENS)) {
+    const value = options[prop as keyof SupportColorProps];
+    if (value) merged[token] = value;
+  }
+  for (const [k, v] of Object.entries(merged)) vars[`--sp-${k}`] = v;
   return vars as CSSProperties;
 }
 
@@ -415,7 +451,7 @@ function WizardShell({ step, theme, device = 'desktop', children }: { step: Wiza
   );
 }
 
-export function SubmitWizard({ step: startStep = 'who', theme, palette, mode, radius, density, font }: { step?: WizardStep; theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function SubmitWizard({ step: startStep = 'who', theme, palette, mode, radius, density, font, ...colorProps }: { step?: WizardStep; theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const [step, setStep] = useState<WizardStep>(startStep);
   const [contact, setContact] = useState('Email');
   const [type, setType] = useState('Bug');
@@ -433,7 +469,7 @@ export function SubmitWizard({ step: startStep = 'who', theme, palette, mode, ra
   });
 
   return (
-    <WizardShell step={step} device={device} theme={{ palette, mode, radius, density, font, ...theme }}>
+    <WizardShell step={step} device={device} theme={{ palette, mode, radius, density, font, ...theme, ...colorProps }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
         {(['desktop', 'phone'] as const).map((d) => (
           <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)}
@@ -600,10 +636,10 @@ function StatusTimeline({ current }: { current: number }) {
 
 /* ---------------- Reporter tracking page ---------------- */
 
-export function TrackingPage({ state = 'working', theme, palette, mode, radius, density, font }: { state?: 'working' | 'resolved'; theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function TrackingPage({ state = 'working', theme, palette, mode, radius, density, font, ...colorProps }: { state?: 'working' | 'resolved'; theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const resolved = state === 'resolved';
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
         <SupportLockup subline="SUPPORT.JOBHUNTER07.COM" />
         <div style={card}>
@@ -725,9 +761,10 @@ function sourceIcon(source: string): keyof typeof ICON_PATHS {
 }
 
 const TYPE_TONES: Record<string, string> = {
-  Bug: ORANGE, Privacy: 'var(--sp-plum)', Account: 'var(--sp-slate)',
-  Billing: 'var(--sp-ochre)', Matching: SAGE, 'Feature Request': 'var(--sp-stone)',
-  Question: 'var(--sp-seg2)', Internal: DEEP,
+  Bug: 'var(--sp-typeBug)', Privacy: 'var(--sp-typePrivacy)',
+  Account: 'var(--sp-typeAccount)', Billing: 'var(--sp-typeBilling)',
+  Matching: 'var(--sp-typeMatching)', 'Feature Request': 'var(--sp-typeFeature)',
+  Question: 'var(--sp-typeQuestion)', Internal: 'var(--sp-typeInternal)',
 };
 function TicketCard({ ticket }: { ticket: SampleTicket }) {
   return (
@@ -770,8 +807,9 @@ const LANE_ICONS: Record<string, keyof typeof ICON_PATHS> = {
 /* Lane accents (neutral-first variant): Now sage, Next slate, Later stone,
  * Watch plum, Needs Brian orange, Needs User ochre. */
 const LANE_ACCENTS: Record<string, string> = {
-  Now: SAGE, Next: 'var(--sp-slate)', Later: 'var(--sp-stone)',
-  Watch: 'var(--sp-plum)', 'Needs Brian': ORANGE, 'Needs User': 'var(--sp-ochre)',
+  Now: 'var(--sp-laneNow)', Next: 'var(--sp-laneNext)', Later: 'var(--sp-laneLater)',
+  Watch: 'var(--sp-laneWatch)', 'Needs Brian': 'var(--sp-laneNeedsBrian)',
+  'Needs User': 'var(--sp-laneNeedsUser)',
 };
 function Lane({ name, rule, tickets }: { name: string; rule: string; tickets: SampleTicket[] }) {
   return (
@@ -790,7 +828,7 @@ function Lane({ name, rule, tickets }: { name: string; rule: string; tickets: Sa
   );
 }
 
-export function AdminDashboard({ theme, palette, mode, radius, density, font }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function AdminDashboard({ theme, palette, mode, radius, density, font, ...colorProps }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const strip: [string, string, string, string][] = [
     ['Open Tickets', '14', 'Across 6 Lanes', 'Target: Under 20'],
@@ -800,7 +838,7 @@ export function AdminDashboard({ theme, palette, mode, radius, density, font }: 
     ['Median Resolution', '2.1 Days', 'P1 Median: 1.2 Days', 'Target: Under 3 Days'],
   ];
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <TopNav active="All Requests" />
         <DeskHeader title="Ticket Pipeline" />
@@ -939,7 +977,7 @@ export function AdminDashboard({ theme, palette, mode, radius, density, font }: 
 
 /* ---------------- Ticket detail (Brian admin) ---------------- */
 
-export function TicketDetail({ theme, palette, mode, radius, density, font }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function TicketDetail({ theme, palette, mode, radius, density, font, ...colorProps }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const t = TICKET_ONE;
   const rows: [string, string][] = [
     ['Source Channel', 'LinkedIn DM'],
@@ -954,7 +992,7 @@ export function TicketDetail({ theme, palette, mode, radius, density, font }: { 
     ['Reopened', 'Never · Reopen Window 14 Days After Resolution'],
   ];
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         <SupportLockup subline="SUPPORT.JOBHUNTER07.COM · BRIAN ONLY" />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -1104,9 +1142,9 @@ function SettingsSection({ title, plain, children }: { title: string; plain: str
   );
 }
 
-export function TicketSettings({ theme, palette, mode, radius, density, font }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function TicketSettings({ theme, palette, mode, radius, density, font, ...colorProps }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 920, margin: '0 auto' }}>
         <SupportLockup subline="SUPPORT.JOBHUNTER07.COM · BRIAN ONLY" />
         <h1 style={h1}>Support Settings</h1>
@@ -1396,13 +1434,13 @@ const CANNED = [
   'Confirm free-forever Seeker access',
 ];
 
-export function QueueDesk({ theme, palette, mode, radius, density, font }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function QueueDesk({ theme, palette, mode, radius, density, font, ...colorProps }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const [filter, setFilter] = useState('All');
   const [draft, setDraft] = useState('');
   const [toast, setToast] = useState('');
   const shown = QUEUE.filter((t) => filter === 'All' || t.status === filter);
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <TopNav active="All Requests" />
         <DeskHeader title="Active Role & Account Queue" />
@@ -1571,9 +1609,9 @@ const GUIDES = [
   },
 ];
 
-export function KnowledgeBase({ theme, palette, mode, radius, density, font }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function KnowledgeBase({ theme, palette, mode, radius, density, font, ...colorProps }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <TopNav active="Knowledge Base" />
         <DeskHeader title="Trailhead Field Guides" />
@@ -1602,12 +1640,12 @@ export function KnowledgeBase({ theme, palette, mode, radius, density, font }: {
 
 /* ---------------- Quick New Ticket modal (admin variant) ---------------- */
 
-export function QuickNewTicket({ variant = 'public', theme, palette, mode, radius, density, font }: { variant?: 'public' | 'admin'; theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function QuickNewTicket({ variant = 'public', theme, palette, mode, radius, density, font, ...colorProps }: { variant?: 'public' | 'admin'; theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const [role, setRole] = useState('Seeker');
   const [priority, setPriority] = useState('Normal');
   const [toast, setToast] = useState('');
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <TopNav active="Knowledge Base" />
         <div style={{
@@ -1720,12 +1758,12 @@ export function QuickNewTicket({ variant = 'public', theme, palette, mode, radiu
 
 /* ---------------- Ticket drawer (admin triage overview) ---------------- */
 
-export function TicketDrawer({ theme, palette, mode, radius, density, font }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function TicketDrawer({ theme, palette, mode, radius, density, font, ...colorProps }: { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const t = TICKET_ONE;
   const [lane, setLane] = useState('Watch');
   const [toast, setToast] = useState('');
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', position: 'relative' }}>
         <TopNav active="All Requests" />
         <DeskHeader title="Ticket Pipeline" />
@@ -1822,14 +1860,14 @@ export function TicketDrawer({ theme, palette, mode, radius, density, font }: { 
 
 /* ---------------- Phone bottom nav (neutral-first variant) ---------------- */
 
-export function PhoneBottomNav({ theme, palette, mode, radius, density, font }:
-  { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] }) {
+export function PhoneBottomNav({ theme, palette, mode, radius, density, font, ...colorProps }:
+  { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
   const [active, setActive] = useState('Track');
   const items: [keyof typeof ICON_PATHS, string][] = [
     ['explore', 'Guides'], ['add', 'New Request'], ['schedule', 'Track'], ['person', 'Account'],
   ];
   return (
-    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme }) }}>
+    <div style={{ ...page, ...themeVars({ palette, mode, radius, density, font, ...theme, ...colorProps }) }}>
       <div style={{ maxWidth: 390, margin: '0 auto' }}>
         <SupportLockup subline="SUPPORT.JOBHUNTER07.COM" />
         <div style={card}>
@@ -1859,6 +1897,115 @@ export function PhoneBottomNav({ theme, palette, mode, radius, density, font }:
             </button>
           ))}
         </nav>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Theme export: pick colors, copy token JSON ---------------- */
+
+const EXPORT_COLORS: [keyof SupportColorProps, string, string][] = [
+  ['colorPage', 'Canvas', '#F7F6F3'], ['colorCard', 'Card', '#FFFFFF'],
+  ['colorRecessed', 'Recessed', '#F1EFEA'], ['colorBorder', 'Border', '#E2DFD9'],
+  ['colorInk', 'Ink', '#1C1B19'], ['colorMeta', 'Meta', '#5C5954'],
+  ['colorCta', 'CTA', '#C75109'], ['colorSage', 'Sage', '#446B54'],
+  ['colorSlate', 'Slate', '#4A607A'], ['colorOchre', 'Ochre', '#B57A1C'],
+  ['colorPlum', 'Plum', '#6E5873'], ['colorStone', 'Stone', '#8A8578'],
+  ['laneNow', 'Lane Now', '#446B54'], ['laneNext', 'Lane Next', '#4A607A'],
+  ['laneLater', 'Lane Later', '#8A8578'], ['laneWatch', 'Lane Watch', '#6E5873'],
+  ['laneNeedsBrian', 'Lane Needs Brian', '#C75109'], ['laneNeedsUser', 'Lane Needs User', '#B57A1C'],
+  ['typeBug', 'Type Bug', '#C75109'], ['typePrivacy', 'Type Privacy', '#6E5873'],
+  ['typeAccount', 'Type Account', '#4A607A'], ['typeBilling', 'Type Billing', '#B57A1C'],
+  ['typeMatching', 'Type Matching', '#446B54'], ['typeFeature', 'Type Feature Request', '#8A8578'],
+  ['typeQuestion', 'Type Question', '#7FA88C'], ['typeInternal', 'Type Internal', '#1C1B19'],
+];
+
+export function ThemeExport({ theme, radius, density, font, ...colorProps }:
+  { theme?: SupportThemeOptions; palette?: SupportThemeOptions['palette']; mode?: SupportThemeOptions['mode']; radius?: number; density?: SupportThemeOptions['density']; font?: SupportThemeOptions['font'] } & SupportColorProps) {
+  const [preset, setPreset] = useState<'sage' | 'neutral' | 'dark'>('neutral');
+  const [colors, setColors] = useState<Partial<Record<keyof SupportColorProps, string>>>({});
+  const [copied, setCopied] = useState(false);
+  const effective: SupportThemeOptions & SupportColorProps = {
+    palette: preset === 'dark' ? 'neutral' : preset === 'sage' ? 'gemini' : 'neutral',
+    mode: preset === 'dark' ? 'dark' : 'light',
+    radius: radius ?? 20, density: density ?? 'comfortable', font: font ?? 'serif-sans',
+    ...theme, ...colorProps, ...colors,
+  };
+  const json = JSON.stringify({
+    name: `support-${preset}`, preset, mode: effective.mode,
+    radius: effective.radius, density: effective.density, font: effective.font,
+    colors: Object.fromEntries(EXPORT_COLORS.map(([key, , fallback]) => [key, colors[key] ?? colorProps[key] ?? fallback])),
+  }, null, 2);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(json); } catch { /* textarea below is the fallback */ }
+    setCopied(true);
+  };
+  return (
+    <div style={{ ...page, ...themeVars(effective) }}>
+      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+        <TopNav active="All Requests" />
+        <DeskHeader title="Theme Export" />
+        <p style={{ ...muted, maxWidth: 720 }}>
+          Every Support color is changeable. Pick a preset, tune any token,
+          watch the preview live, then copy the token JSON. The pick becomes
+          the site theme setting in Support admin settings.
+        </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' }}>
+          {(['sage', 'neutral', 'dark'] as const).map((presetName) => (
+            <button key={presetName} type="button" aria-pressed={preset === presetName}
+              onClick={() => setPreset(presetName)}
+              style={{
+                ...ghostBtn, borderRadius: 999, padding: '10px 22px', textTransform: 'capitalize',
+                background: preset === presetName ? SAGE : CARD,
+                color: preset === presetName ? ON_ACCENT : TITLE,
+                border: `1px solid ${preset === presetName ? SAGE : CARD_BORDER}`,
+              }}>{presetName} Preset</button>
+          ))}
+          <button type="button" onClick={copy} style={{ ...primaryBtn, borderRadius: 999, marginLeft: 'auto' }}>
+            <Icon name="check" /> {copied ? 'Copied Token JSON' : 'Copy Token JSON'}
+          </button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18, alignItems: 'start' }}>
+          <section style={card} aria-label="Color tokens">
+            <h2 style={h2}>Every Color, Changeable</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
+              {EXPORT_COLORS.map(([key, name, fallback]) => (
+                <label key={key} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}>
+                  <input type="color" aria-label={name}
+                    value={colors[key] ?? colorProps[key] ?? fallback}
+                    onChange={(e) => setColors((c) => ({ ...c, [key]: e.target.value }))}
+                    style={{ width: 38, height: 30, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, padding: 2, background: CARD }} />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </section>
+          <div style={{ display: 'grid', gap: 16 }}>
+            <section style={card} aria-label="Live preview">
+              <h2 style={h2}>Live Preview</h2>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Pill bg="var(--sp-typeBug)" fg={ON_ACCENT}>Bug</Pill>
+                <Pill bg="var(--sp-typePrivacy)" fg={ON_ACCENT}>Privacy</Pill>
+                <Pill bg="var(--sp-typeMatching)" fg={ON_ACCENT}>Matching</Pill>
+                <Pill bg="var(--sp-laneNeedsBrian)" fg={ON_ACCENT}>Needs Brian</Pill>
+              </div>
+              <p style={{ margin: '14px 0 4px' }}><strong>Ticket #1</strong> · Bounty promise cards</p>
+              <p style={{ ...muted, margin: 0, fontSize: 14 }}>
+                Canvas, card, recessed, ink, meta, CTA, sage, slate, ochre,
+                plum, lane accents, and type badges all follow the tokens.
+              </p>
+              <button type="button" style={{ ...primaryBtn, borderRadius: 999, marginTop: 14 }}>
+                <Icon name="add" /> New Support Request
+              </button>
+            </section>
+            <label style={{ display: 'block' }}>
+              <span style={label}>Token JSON</span>
+              <textarea readOnly value={json} aria-label="Token JSON export"
+                style={{ ...input, minHeight: 260, fontFamily: 'ui-monospace, monospace', fontSize: 12.5 }} />
+            </label>
+          </div>
+        </div>
+        <SupportFooter />
       </div>
     </div>
   );
