@@ -15,6 +15,18 @@ test.describe('Themes section', () => {
     await expect(preview.getByText('One Card. One Role. 48 Hours.')).toBeVisible();
   });
 
+  test('christmas preset opt-in: gift story, snow motif, not gallery default (themes#7)', async ({ page }) => {
+    await page.goto('/iframe.html?id=themes-presets--give-the-gift-of-hunting');
+    await expect(page.getByLabel('Preset theme')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByLabel('Preset theme')).toHaveValue('give-the-gift-of-hunting');
+    await expect(page.getByText(/keep seekers free forever/i).first()).toBeVisible();
+    await expect(page.locator('[data-jh-motif="snow"]')).toBeVisible();
+    await expect(page.locator('[data-jh-preview="Give the Gift of Hunting"]')).toBeVisible();
+    await page.goto('/iframe.html?id=themes-presets--gallery');
+    await expect(page.getByLabel('Preset theme')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByLabel('Preset theme')).not.toHaveValue('give-the-gift-of-hunting');
+  });
+
   test('theme maker walks 3 steps and saves a readable theme', async ({ page }) => {
     await page.goto('/iframe.html?id=themes-theme-maker--wizard');
     await expect(page.getByText('Step 1 of 3 — Base Colors')).toBeVisible({ timeout: 60_000 });
@@ -36,7 +48,7 @@ test.describe('Themes section', () => {
 
   test('section previews show every preset', async ({ page }) => {
     await page.goto('/iframe.html?id=themes-section-previews--every-preset');
-    for (const name of ['Balanced Stone', 'Sage Trailhead', 'Slate Dispatch', 'Dark']) {
+    for (const name of ['Balanced Stone', 'Sage Trailhead', 'Slate Dispatch', 'Give the Gift of Hunting', 'Dark']) {
       await expect(page.locator(`[data-jh-preview="${name}"]`)).toBeVisible();
     }
   });
