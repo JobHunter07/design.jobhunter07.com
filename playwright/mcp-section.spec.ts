@@ -12,7 +12,7 @@ test.describe('MCP section', () => {
   test('home explains MCP with lockup, mock label and 29 tools', async ({ page }) => {
     await page.goto('/iframe.html?id=mcp-home--balanced-stone');
     await expect(page.getByText('MCP.JOBHUNTER07.COM')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText('Agentic Job Hunting To The Fullest')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Agentic Job Hunting To The Fullest' })).toBeVisible();
     await expect(page.getByText('Mock data — design preview')).toBeVisible();
     await expect(page.getByText('29 Tools')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create A Key' })).toBeVisible();
@@ -42,11 +42,11 @@ test.describe('MCP section', () => {
     await page.goto('/iframe.html?id=mcp-connect-your-agent--claude');
     await expect(page.getByText('Connect Claude')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText('https://mcp.jobhunter07.com/mcp').first()).toBeVisible();
-    await page.getByRole('button', { name: 'ChatGPT' }).click();
+    await page.getByRole('tab', { name: 'ChatGPT' }).click();
     await expect(page.getByText('Connect ChatGPT')).toBeVisible();
-    await page.getByRole('button', { name: 'Gemini' }).click();
+    await page.getByRole('tab', { name: 'Gemini' }).click();
     await expect(page.getByText('Connect Gemini')).toBeVisible();
-    await page.getByRole('button', { name: 'Other' }).click();
+    await page.getByRole('tab', { name: 'Other' }).click();
     await expect(page.getByText('Connect Any MCP Agent')).toBeVisible();
   });
 
@@ -78,7 +78,7 @@ test.describe('MCP section', () => {
 
   test('dark and phone variants render', async ({ page }) => {
     await page.goto('/iframe.html?id=mcp-home--dark');
-    await expect(page.getByText('Agentic Job Hunting To The Fullest')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('heading', { name: 'Agentic Job Hunting To The Fullest' })).toBeVisible({ timeout: 60_000 });
     await page.goto('/iframe.html?id=mcp-phone--phone-home');
     await expect(page.getByText('MCP.JOBHUNTER07.COM')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Keys' })).toBeVisible();
