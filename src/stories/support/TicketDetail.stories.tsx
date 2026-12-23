@@ -18,7 +18,7 @@ const meta = {
     colorPlum: { control: 'color' }, colorStone: { control: 'color' },
     laneNow: { control: 'color' }, laneNext: { control: 'color' },
     laneLater: { control: 'color' }, laneWatch: { control: 'color' },
-    laneNeedsBrian: { control: 'color' }, laneNeedsUser: { control: 'color' },
+    laneAdminHelp: { control: 'color' }, laneWaitingOnUser: { control: 'color' },
     typeBug: { control: 'color' }, typePrivacy: { control: 'color' },
     typeAccount: { control: 'color' }, typeBilling: { control: 'color' },
     typeMatching: { control: 'color' }, typeFeature: { control: 'color' },
