@@ -1,5 +1,11 @@
 export {
   AdminDashboard,
+  DeskHeader,
+  KnowledgeBase,
+  QueueDesk,
+  QuickNewTicket,
+  SupportFooter,
+  TopNav,
   SubmitWizard,
   SupportLockup,
   TicketDetail,

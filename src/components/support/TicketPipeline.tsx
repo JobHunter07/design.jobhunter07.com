@@ -2,6 +2,12 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { theme } from '../../design/tokens/theme';
 
 /* Ticket Pipeline mock (Brian go-ahead Dec 22, 2026, mock first).
+ * Visual direction: Brian's 7 Gemini reference screenshots (Dec 22,
+ * 10:22 PM ET), saved in JobHunter07/tickets change assets
+ * design-reference-gemini-dec22/. Spec wins divergences: subline
+ * TICKET.JOBHUNTER07.COM, 8 types, email preferred/no phone, public
+ * one-thing-per-screen wizard (modal = admin/quick variant), admin
+ * lanes + top stats + score, settings all configurable, tracking page.
  * Public submit wizard + reporter tracking + Brian admin dashboard,
  * ticket detail, and settings. Rules and baseline defaults come from
  * the approved triage strategy in JobHunter07/tickets: hard gates first,
@@ -71,8 +77,8 @@ export function SupportLockup({ subline }: { subline: string }) {
     <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 22 }}>
       <CompassMark />
       <div>
-        <div style={{ fontWeight: 800, fontSize: 21, lineHeight: 1.1 }}>JobHunter07</div>
-        <div style={{ ...muted, fontSize: 13, fontWeight: 600, letterSpacing: 0.4 }}>{subline}</div>
+        <div style={{ fontFamily: serif, fontWeight: 800, fontSize: 22, lineHeight: 1.1 }}>JobHunter07</div>
+        <div style={{ color: p.secondary, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>{subline}</div>
       </div>
     </div>
   );
@@ -245,7 +251,7 @@ function WizardShell({ step, children }: { step: WizardStep; children: ReactNode
   return (
     <div style={page}>
       <div style={{ maxWidth: 640, margin: '0 auto' }}>
-        <SupportLockup subline="Support · Tell Us Once" />
+        <SupportLockup subline="TICKET.JOBHUNTER07.COM" />
         <div aria-label={`Step ${idx + 1} of 5: ${STEP_NAMES[step]}`} style={{ display: 'flex', gap: 6, marginBottom: 18 }}>
           {STEP_ORDER.map((s, i) => (
             <span key={s} style={{
@@ -262,6 +268,7 @@ function WizardShell({ step, children }: { step: WizardStep; children: ReactNode
           A human reads every ticket. First reply within 48 hours, and you can
           watch it move the whole way.
         </p>
+        <SupportFooter />
       </div>
     </div>
   );
@@ -446,7 +453,7 @@ export function TrackingPage({ state = 'working' }: { state?: 'working' | 'resol
   return (
     <div style={page}>
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
-        <SupportLockup subline="Support · Your Ticket" />
+        <SupportLockup subline="TICKET.JOBHUNTER07.COM" />
         <div style={card}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <Pill bg={DEEP} fg={CREAM}>Ticket #1</Pill>
@@ -583,13 +590,17 @@ export function AdminDashboard() {
   return (
     <div style={page}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-        <SupportLockup subline="Support Admin · Brian Only" />
-        <div style={{ display: 'flex', gap: 14, alignItems: 'baseline', flexWrap: 'wrap' }}>
-          <h1 style={h1}>Ticket Pipeline</h1>
-          <p style={{ ...muted, margin: 0 }}>
-            Hard gates first, then score. Inside a severity, the issue hitting
-            the most people goes first.
-          </p>
+        <TopNav active="All Tickets" />
+        <DeskHeader title="Ticket Pipeline" />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {['All Tickets', 'Seekers', 'Talent Hunters', 'Recruiter Partners'].map((r, i) => (
+            <button key={r} type="button" aria-pressed={i === 0} style={{
+              ...ghostBtn, padding: '8px 16px', borderRadius: 999,
+              background: i === 0 ? p.primary : p.surface, color: i === 0 ? '#FFFFFF' : p.text,
+              border: `1px solid ${i === 0 ? p.primary : p.border}`,
+            }}>{r}</button>
+          ))}
+          <span style={{ ...muted, fontSize: 13 }}>Role tabs filter the lanes. Lanes still order the work.</span>
           <button type="button" style={{ ...ghostBtn, marginLeft: 'auto' }}>Settings</button>
         </div>
 
@@ -670,6 +681,7 @@ export function AdminDashboard() {
             </p>
           </section>
         </div>
+        <SupportFooter />
       </div>
     </div>
   );
@@ -694,7 +706,7 @@ export function TicketDetail() {
   return (
     <div style={page}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
-        <SupportLockup subline="Support Admin · Brian Only" />
+        <SupportLockup subline="TICKET.JOBHUNTER07.COM · BRIAN ONLY" />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <Pill bg={DEEP} fg={CREAM}>Ticket #1</Pill>
           <SeverityPill sev={t.sev} />
@@ -846,7 +858,7 @@ export function TicketSettings() {
   return (
     <div style={page}>
       <div style={{ maxWidth: 920, margin: '0 auto' }}>
-        <SupportLockup subline="Support Admin · Brian Only" />
+        <SupportLockup subline="TICKET.JOBHUNTER07.COM · BRIAN ONLY" />
         <h1 style={h1}>Ticket Settings</h1>
         <p style={{ ...muted, marginTop: 0, maxWidth: 720 }}>
           Every rule is a setting. The values below are the approved baseline
@@ -1014,6 +1026,390 @@ export function TicketSettings() {
             version, and the audit log says who changed what.
           </p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Reference chrome: top nav, desk header, footer ---------------- */
+
+const NAV_ITEMS = ['All Tickets', 'Seekers', 'Talent Hunters', 'Recruiter Partners', 'Knowledge Base'];
+
+export function TopNav({ active }: { active: string }) {
+  return (
+    <header style={{
+      display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap',
+      paddingBottom: 14, marginBottom: 22, borderBottom: `2px solid ${p.secondary}`,
+    }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <CompassMark />
+        <div>
+          <div style={{ fontFamily: serif, fontWeight: 800, fontSize: 22, lineHeight: 1.1 }}>JobHunter07</div>
+          <div style={{ color: p.secondary, fontSize: 11.5, fontWeight: 800, letterSpacing: 1.2 }}>
+            TICKET.JOBHUNTER07.COM
+          </div>
+        </div>
+      </div>
+      <nav aria-label="Support" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginLeft: 'auto' }}>
+        {NAV_ITEMS.map((item) => (
+          <a key={item} href={`#${item.toLowerCase().replaceAll(' ', '-')}`}
+            aria-current={item === active ? 'page' : undefined}
+            style={{
+              padding: '8px 12px', textDecoration: 'none', fontSize: 15,
+              fontWeight: item === active ? 800 : 500,
+              color: item === active ? p.text : p.mutedText,
+              borderBottom: item === active ? `3px solid ${p.secondary}` : '3px solid transparent',
+            }}>{item}</a>
+        ))}
+      </nav>
+      <button type="button" style={{ ...primaryBtn, borderRadius: 999, padding: '12px 22px' }}>
+        + New Ticket
+      </button>
+    </header>
+  );
+}
+
+export function DeskHeader({ title }: { title: string }) {
+  return (
+    <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 18 }}>
+      <div>
+        <p style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.4, fontSize: 12.5, margin: '0 0 4px' }}>
+          SUPPORT &amp; TRIAGE DESK
+        </p>
+        <h1 style={{ ...h1, margin: 0 }}>{title}</h1>
+      </div>
+      <p style={{ ...muted, margin: '6px 0 0 auto', maxWidth: 420, fontSize: 15 }}>
+        Either side hunts, neither is prey, the target is always the role.
+        Seekers are free forever.
+      </p>
+    </div>
+  );
+}
+
+export function SupportFooter() {
+  return (
+    <footer style={{
+      display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center',
+      borderTop: `1px solid ${p.border}`, marginTop: 30, paddingTop: 16,
+      fontSize: 13.5, color: p.mutedText,
+    }}>
+      <span>
+        JobHunter07 Support Desk · Either side hunts, neither is prey, the
+        target is always the role.
+      </span>
+      <span style={{ marginLeft: 'auto' }}>
+        Field Guides &nbsp;·&nbsp; Seekers Free Forever &nbsp;·&nbsp; 48-Hour Reply Clock
+      </span>
+    </footer>
+  );
+}
+
+/* ---------------- Queue desk (reference layout, spec data) ---------------- */
+
+interface QueueTicket {
+  ref: string; role: string; title: string; status: 'Open' | 'Waiting' | 'Resolved';
+  priority: string; topic: string; age: string;
+}
+const QUEUE: QueueTicket[] = [
+  { ref: '#JH-1042', role: 'Seeker', title: 'Pay Floor Filter Resetting On Saved Role Alerts', status: 'Open', priority: 'High Priority', topic: 'Role Alerts', age: '12m ago' },
+  { ref: '#JH-1041', role: 'Talent Hunter', title: 'Verifying 48-Hour Reply Clock On Direct Role Posts', status: 'Open', priority: 'Normal Priority', topic: 'Reply Clock', age: '1h ago' },
+  { ref: '#JH-1039', role: 'Recruiter Partner', title: 'Connecting Agency Seat To Talent Hunter Workspace', status: 'Waiting', priority: 'Normal Priority', topic: 'Partner Access', age: '3h ago' },
+  { ref: '#JH-1036', role: 'Seeker', title: 'Confirming Free-Forever Seeker Account Export Format', status: 'Resolved', priority: 'Low Priority', topic: 'Data Portability', age: 'Yesterday' },
+  { ref: '#JH-1034', role: 'Talent Hunter', title: 'Mandatory Salary Band Validation For Multi-Region Roles', status: 'Open', priority: 'High Priority', topic: 'Pay Transparency', age: 'Yesterday' },
+];
+
+const CANNED = [
+  'Confirm 48-hour reply clock',
+  'Verify pay floor threshold',
+  'Confirm free-forever Seeker access',
+];
+
+export function QueueDesk() {
+  const [filter, setFilter] = useState('All');
+  const [draft, setDraft] = useState('');
+  const shown = QUEUE.filter((t) => filter === 'All' || t.status === filter);
+  return (
+    <div style={page}>
+      <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+        <TopNav active="All Tickets" />
+        <DeskHeader title="Active Role & Account Queue" />
+        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <section aria-label="Ticket queue" style={{ ...card, flex: '1 1 360px', maxWidth: 480, padding: 16 }}>
+            <label style={{ display: 'block' }}>
+              <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Search tickets</span>
+              <input style={{ ...input, borderRadius: 999 }} placeholder="Search ticket ID, topic, or member..." />
+            </label>
+            <div style={{ display: 'flex', gap: 8, margin: '14px 0', flexWrap: 'wrap' }}>
+              {['All', 'Open', 'Waiting', 'Resolved'].map((f) => (
+                <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
+                  style={{
+                    ...ghostBtn, padding: '8px 18px', borderRadius: 999,
+                    background: filter === f ? p.primary : p.surface,
+                    color: filter === f ? '#FFFFFF' : p.text,
+                    border: `1px solid ${filter === f ? p.primary : p.border}`,
+                  }}>{f}</button>
+              ))}
+            </div>
+            <div style={{ display: 'grid', gap: 0 }}>
+              {shown.map((t, i) => (
+                <article key={t.ref} style={{
+                  padding: '14px 12px', borderTop: `1px solid ${p.border}`,
+                  borderLeft: i === 0 ? `4px solid ${p.primary}` : '4px solid transparent',
+                  background: i === 0 ? GREEN_BG : 'transparent', borderRadius: 8,
+                }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <strong style={{ fontSize: 13.5 }}>{t.ref}</strong>
+                    <span style={{ ...muted, fontSize: 13.5 }}>· {t.role}</span>
+                    <span style={{ marginLeft: 'auto' }}>
+                      <Pill bg={t.status === 'Open' ? '#FFFFFF' : SAGE_TINT}
+                        fg={t.status === 'Open' ? p.secondary : DEEP}>{t.status}</Pill>
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: serif, fontSize: 17.5, margin: '7px 0 6px', lineHeight: 1.3 }}>{t.title}</h3>
+                  <p style={{ ...muted, fontSize: 13.5, margin: 0, display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{t.priority} · {t.topic}</span><span>{t.age}</span>
+                  </p>
+                </article>
+              ))}
+              {shown.length === 0 && <p style={muted}>No tickets in this filter. The trail is clear.</p>}
+            </div>
+          </section>
+
+          <section aria-label="Ticket detail desk" style={{ ...card, flex: '2 1 520px', padding: 24 }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.2, fontSize: 12.5 }}>
+                SEEKER SUPPORT
+              </span>
+              <span style={muted}>· #JH-1042</span>
+              <Pill bg={SAGE_TINT} fg={DEEP}>Seeker · Free Forever</Pill>
+              <label style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
+                Status
+                <select defaultValue="Open" aria-label="Ticket status"
+                  style={{ ...input, width: 'auto', padding: '8px 12px', borderRadius: 999, fontWeight: 700 }}>
+                  {['Open', 'Waiting', 'Resolved'].map((s) => <option key={s}>{s}</option>)}
+                </select>
+              </label>
+            </div>
+            <h2 style={{ fontFamily: serif, fontSize: 30, lineHeight: 1.2, margin: '14px 0' }}>
+              Pay Floor Filter Resetting On Saved Role Alerts
+            </h2>
+            <div style={{
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14,
+              background: GREEN_BG, border: `1px solid ${p.border}`, borderRadius: 14, padding: 16,
+            }}>
+              {[['Reply SLA', '48-Hour Clock Active'], ['Trail Area', 'Role Alerts'], ['Priority', 'High Priority']].map(([k, v]) => (
+                <div key={k}>
+                  <div style={{ ...muted, fontSize: 11.5, fontWeight: 800, letterSpacing: 1 }}>{k.toUpperCase()}</div>
+                  <div style={{ fontWeight: 700, marginTop: 3 }}>{v}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
+              <div style={{ border: `1px solid ${p.border}`, borderRadius: 14, padding: 16 }}>
+                <p style={{ margin: '0 0 6px' }}>
+                  <strong>Marcus</strong> <Pill bg={SAGE_TINT} fg={DEEP}>Seeker</Pill>
+                  <span style={{ ...muted, float: 'right', fontSize: 13.5 }}>Today at 9:48 AM</span>
+                </p>
+                <p style={{ margin: 0 }}>
+                  When I save a daily digest alert with a minimum pay floor set,
+                  the threshold clears back to any stated salary after I refresh
+                  my saved trails page. I want to make sure only roles that
+                  clear my floor appear in my morning summary.
+                </p>
+              </div>
+              <div style={{ background: GREEN_BG, border: `1px solid ${p.border}`, borderRadius: 14, padding: 16 }}>
+                <p style={{ margin: '0 0 6px' }}>
+                  <strong>Brian</strong> <Pill bg="#FFFFFF" fg={DEEP}>JobHunter07 Desk</Pill>
+                  <span style={{ ...muted, float: 'right', fontSize: 13.5 }}>Today at 10:02 AM</span>
+                </p>
+                <p style={{ margin: 0 }}>
+                  Thanks for flagging this cleanly, Marcus. We reproduced the
+                  state reset on saved alert URLs when currency formatting loads
+                  after initial mount. Our engineering patch is queued for
+                  verification now.
+                </p>
+              </div>
+            </div>
+
+            <div style={{ borderTop: `1px solid ${p.border}`, marginTop: 20, paddingTop: 16 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'baseline' }}>
+                <h3 style={{ margin: 0, fontSize: 16 }}>Draft Response</h3>
+                <span style={{ ...muted, marginLeft: 'auto', fontSize: 13.5 }}>
+                  Plain-English updates keep the trail moving
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0' }}>
+                {CANNED.map((c) => (
+                  <button key={c} type="button" onClick={() => setDraft((d) => (d ? `${d} ${c}.` : `${c}.`))}
+                    style={{ ...ghostBtn, padding: '8px 14px', borderRadius: 999, fontSize: 13.5 }}>
+                    + {c}
+                  </button>
+                ))}
+              </div>
+              <label style={{ display: 'block' }}>
+                <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Draft reply</span>
+                <textarea value={draft} onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Write a clear update for Marcus..."
+                  style={{ ...input, minHeight: 110, resize: 'vertical' }} />
+              </label>
+              <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+                <button type="button" style={{ ...ghostBtn, borderRadius: 999, padding: '12px 22px' }}>
+                  ✓ Resolve Ticket
+                </button>
+                <button type="button" style={{ ...primaryBtn, borderRadius: 999, marginLeft: 'auto' }}>
+                  Send Reply &amp; Mark Waiting
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <SupportFooter />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Knowledge Base: Trailhead Field Guides ---------------- */
+
+const GUIDES = [
+  {
+    tag: 'CORE THESIS', mins: '3 min guide', title: 'How The 48-Hour Reply Clock Works',
+    plain: 'Why timely closure respects both Seekers and Talent Hunters, and how the clock runs on every ticket.',
+  },
+  {
+    tag: 'SEEKERS · FREE FOREVER', mins: '4 min guide', title: 'Setting Hard Pay Floors On Saved Trails',
+    plain: 'Filter out unstated compensation automatically and export your entire role history in Markdown or JSON.',
+  },
+  {
+    tag: 'TALENT HUNTERS', mins: '5 min guide', title: 'Publishing Verified Multi-Region Pay Bands',
+    plain: 'Structure clear zone-based salary floors so qualified candidates can self-select with confidence.',
+  },
+  {
+    tag: 'RECRUITER PARTNERS', mins: '4 min guide', title: 'Collaborating Inside A Talent Hunter Workspace',
+    plain: 'Recruiters are partners, never the enemy. Learn how shared role briefs and direct introductions work.',
+  },
+];
+
+export function KnowledgeBase() {
+  return (
+    <div style={page}>
+      <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+        <TopNav active="Knowledge Base" />
+        <DeskHeader title="Trailhead Field Guides" />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 18 }}>
+          {GUIDES.map((g) => (
+            <article key={g.title} style={{ ...card, padding: 26, borderRadius: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.2, fontSize: 12 }}>{g.tag}</span>
+                <span style={{ marginLeft: 'auto' }}><Pill bg={GREEN_BG} fg={DEEP}>{g.mins}</Pill></span>
+              </div>
+              <h2 style={{ fontFamily: serif, fontSize: 25, lineHeight: 1.25, margin: '14px 0 8px' }}>{g.title}</h2>
+              <p style={{ ...muted, margin: 0, lineHeight: 1.55 }}>{g.plain}</p>
+              <p style={{ borderTop: `1px solid ${p.border}`, marginTop: 18, paddingTop: 14 }}>
+                <a href="#queue" style={{ color: p.secondary, fontWeight: 700, textDecoration: 'none' }}>
+                  Return to ticket queue →
+                </a>
+              </p>
+            </article>
+          ))}
+        </div>
+        <SupportFooter />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Quick New Ticket modal (admin variant) ---------------- */
+
+export function QuickNewTicket() {
+  const [role, setRole] = useState('Seeker');
+  const [priority, setPriority] = useState('Normal');
+  return (
+    <div style={page}>
+      <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+        <TopNav active="Knowledge Base" />
+        <div style={{
+          background: 'rgba(30, 58, 44, 0.28)', borderRadius: 20, padding: '36px 16px',
+        }}>
+          <div role="dialog" aria-label="Open a new trail ticket" style={{
+            ...card, maxWidth: 720, margin: '0 auto', borderRadius: 20, padding: 30,
+            boxShadow: '0 24px 60px rgba(30, 58, 44, 0.35)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+              <div>
+                <p style={{ color: p.secondary, fontWeight: 800, letterSpacing: 1.4, fontSize: 12, margin: '0 0 4px' }}>
+                  OPEN A NEW TRAIL TICKET
+                </p>
+                <h1 style={{ fontFamily: serif, fontSize: 32, margin: 0 }}>How Can We Help With The Hunt?</h1>
+              </div>
+              <button type="button" aria-label="Close" style={{
+                ...ghostBtn, marginLeft: 'auto', borderRadius: 999, width: 40, height: 40, padding: 0,
+              }}>✕</button>
+            </div>
+
+            <span style={label}>Your Role In The Hunt</span>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {['Seeker', 'Talent Hunter', 'Recruiter Partner'].map((r) => (
+                <button key={r} type="button" aria-pressed={role === r} onClick={() => setRole(r)}
+                  style={{
+                    ...ghostBtn, flex: '1 1 160px', padding: '13px 10px', borderRadius: 12, fontWeight: 700,
+                    background: role === r ? p.primary : p.surface,
+                    color: role === r ? '#FFFFFF' : p.text,
+                    border: `1px solid ${role === r ? p.primary : p.border}`,
+                  }}>{r}</button>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+              <div>
+                <label style={label} htmlFor="qt-name">Your Name</label>
+                <input id="qt-name" style={input} placeholder="First name is plenty" />
+              </div>
+              <div>
+                <label style={label} htmlFor="qt-type">Ticket Type</label>
+                <select id="qt-type" style={input} defaultValue="Bug">
+                  {TICKET_TYPES.map((t) => <option key={t.name}>{t.name}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <label style={label} htmlFor="qt-email">Email For Updates (Preferred)</label>
+            <input id="qt-email" style={input} type="email" placeholder="you@domain.com" />
+            <p style={{ ...muted, fontSize: 13.5, margin: '6px 0 0' }}>
+              Email is fastest. LinkedIn, X, or Slack work too. No phone number needed, ever.
+            </p>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <label style={{ ...label, flex: 1 }} htmlFor="qt-subject">Subject</label>
+              <span style={{ ...muted, fontSize: 13.5 }}>Suggested urgency:</span>
+              {['Normal', 'High'].map((pr) => (
+                <button key={pr} type="button" aria-pressed={priority === pr} onClick={() => setPriority(pr)}
+                  style={{
+                    ...ghostBtn, padding: '5px 14px', borderRadius: 999, fontSize: 13.5,
+                    border: `2px solid ${priority === pr ? p.secondary : p.border}`,
+                    color: priority === pr ? p.secondary : p.text,
+                  }}>{pr}</button>
+              ))}
+            </div>
+            <input id="qt-subject" style={input} placeholder="Short summary of what needs attention" />
+            <p style={{ ...muted, fontSize: 13, margin: '6px 0 0' }}>
+              Triage sets the real severity. Marking High never jumps a blocked user.
+            </p>
+
+            <label style={label} htmlFor="qt-details">Details</label>
+            <textarea id="qt-details" style={{ ...input, minHeight: 110, resize: 'vertical' }}
+              placeholder="Share the role link, pay floor rule, or workspace detail..." />
+
+            <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+              <button type="button" style={{ ...ghostBtn, borderRadius: 999, padding: '12px 24px' }}>Cancel</button>
+              <button type="button" style={{ ...primaryBtn, borderRadius: 999, padding: '13px 28px' }}>
+                ✓ Submit Ticket
+              </button>
+            </div>
+          </div>
+        </div>
+        <SupportFooter />
       </div>
     </div>
   );
