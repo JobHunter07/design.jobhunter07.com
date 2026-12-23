@@ -4,6 +4,7 @@ export {
   Icon,
   Toast,
   KnowledgeBase,
+  PhoneBottomNav,
   QueueDesk,
   QuickNewTicket,
   SupportFooter,
@@ -15,7 +16,9 @@ export {
   TicketSettings,
   TrackingPage,
   TICKET_ONE,
+  themeVars,
   type SampleTicket,
+  type SupportThemeOptions,
   type ScorePart,
   type WizardStep,
 } from './TicketPipeline';
