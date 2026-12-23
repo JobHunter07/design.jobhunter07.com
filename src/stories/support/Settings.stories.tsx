@@ -5,9 +5,9 @@ const meta = {
   title: 'Support/Settings',
   component: TicketSettings,
   argTypes: {
-    palette: { control: 'select', options: ['gemini', 'neutral', 'sage', 'cream', 'contrast'] },
+    preset: { control: 'select', options: ['balanced-stone', 'sage-trailhead', 'slate-dispatch', 'dark'] },
     mode: { control: 'radio', options: ['light', 'dark'] },
-    radius: { control: { type: 'range', min: 0, max: 28, step: 2 } },
+    radius: { control: { type: 'range', min: 10, max: 26, step: 1 } },
     density: { control: 'radio', options: ['comfortable', 'compact'] },
     font: { control: 'select', options: ['serif-sans', 'sans', 'serif'] },
     colorPage: { control: 'color' }, colorCard: { control: 'color' },
@@ -24,10 +24,10 @@ const meta = {
     typeMatching: { control: 'color' }, typeFeature: { control: 'color' },
     typeQuestion: { control: 'color' }, typeInternal: { control: 'color' },
   },
-  args: { palette: 'gemini', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
+  args: { preset: 'balanced-stone', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
   parameters: {
     layout: 'fullscreen',
-    docs: { description: { component: 'Every rule configurable with approved baseline defaults: triage weights, score bands, WIP limits and pull mix, escalation at 5/10/25 unique people, clocks and 14-day reopen, bot autonomy, routing by type, notifications. Versioned and audited; tickets keep the rules they were triaged under.' } },
+    docs: { description: { component: 'Every rule configurable with approved baseline defaults, plus Theme & Brand Surfaces: Balanced Stone / Sage Trailhead / Slate Dispatch / Dark dropdown with swatches and the 3-step Theme Maker. Admin pick = public/guest default; per-user Settings → Theme preference wins for that user. Versioned and audited.' } },
   },
 } satisfies Meta<typeof TicketSettings>;
 export default meta;

@@ -5,9 +5,9 @@ const meta = {
   title: 'Support/Submit Wizard',
   component: SubmitWizard,
   argTypes: {
-    palette: { control: 'select', options: ['gemini', 'neutral', 'sage', 'cream', 'contrast'] },
+    preset: { control: 'select', options: ['balanced-stone', 'sage-trailhead', 'slate-dispatch', 'dark'] },
     mode: { control: 'radio', options: ['light', 'dark'] },
-    radius: { control: { type: 'range', min: 0, max: 28, step: 2 } },
+    radius: { control: { type: 'range', min: 10, max: 26, step: 1 } },
     density: { control: 'radio', options: ['comfortable', 'compact'] },
     font: { control: 'select', options: ['serif-sans', 'sans', 'serif'] },
     colorPage: { control: 'color' }, colorCard: { control: 'color' },
@@ -24,7 +24,7 @@ const meta = {
     typeMatching: { control: 'color' }, typeFeature: { control: 'color' },
     typeQuestion: { control: 'color' }, typeInternal: { control: 'color' },
   },
-  args: { palette: 'gemini', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
+  args: { preset: 'balanced-stone', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
   parameters: {
     layout: 'fullscreen',
     docs: { description: { component: 'Brian go-ahead Dec 22, 2026, mock first. Public submit wizard, one thing per screen, ADD-friendly: Who Are You (email preferred, LinkedIn/X/Slack options, no phone ever), 8 ticket types, What Happened, Tell Us Once, Track It Live. Steps are clickable in the story.' } },

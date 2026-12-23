@@ -5,9 +5,9 @@ const meta = {
   title: 'Support/Theme Export',
   component: ThemeExport,
   argTypes: {
-    palette: { control: 'select', options: ['gemini', 'neutral', 'sage', 'cream', 'contrast'] },
+    preset: { control: 'select', options: ['balanced-stone', 'sage-trailhead', 'slate-dispatch', 'dark'] },
     mode: { control: 'radio', options: ['light', 'dark'] },
-    radius: { control: { type: 'range', min: 0, max: 28, step: 2 } },
+    radius: { control: { type: 'range', min: 10, max: 26, step: 1 } },
     density: { control: 'radio', options: ['comfortable', 'compact'] },
     font: { control: 'select', options: ['serif-sans', 'sans', 'serif'] },
     colorPage: { control: 'color' }, colorCard: { control: 'color' },
@@ -24,10 +24,10 @@ const meta = {
     typeMatching: { control: 'color' }, typeFeature: { control: 'color' },
     typeQuestion: { control: 'color' }, typeInternal: { control: 'color' },
   },
-  args: { palette: 'neutral', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
+  args: { preset: 'balanced-stone', mode: 'light', radius: 20, density: 'comfortable', font: 'serif-sans' },
   parameters: {
     layout: 'fullscreen',
-    docs: { description: { component: 'All Support colors changeable via controls and in-story color pickers: canvas, card, recessed, border, ink, meta, CTA, sage, slate, ochre, plum, lane accents, type badges, dark surfaces. Presets Sage, Neutral, Dark. Copy token JSON export; the pick becomes the site theme setting.' } },
+    docs: { description: { component: 'Gemini #4 presets Balanced Stone, Sage Trailhead, Slate Dispatch, Dark. Every --jh-* token changeable via controls and in-story pickers (canvas, card, recessed, border, ink, muted, CTA, secondary, sage, ochre, plum, radius 10-26). Copy token JSON export; the admin pick is the public/guest default, users override in Settings → Theme.' } },
   },
 } satisfies Meta<typeof ThemeExport>;
 export default meta;
