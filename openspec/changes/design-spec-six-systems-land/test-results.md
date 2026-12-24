@@ -9,7 +9,7 @@ Material Symbols Rounded, 48px floor / 56px primary, spacing scale
 
 | Site | Status | Commit(s) | Tests | Live evidence | Blockers / Brian check |
 |---|---|---|---|---|---|
-| Design (Storybook) | Landed 2026-12-23 | _filled at push_ | scale.test.ts 12/12; check:harness; Playwright design-spec | design.jobhunter07.com Foundations story | Brian iPad check |
+| Design (Storybook) | Landed 2026-12-23 | 7008b51 + 8214b15 (tsc fix) | scale.test.ts 12/12; check:harness; Playwright design-spec | design.jobhunter07.com Foundations story | Brian iPad check |
 | Blog | _crew fills_ | | | | |
 | Hunt | _crew fills_ | | | | |
 | Bounty | _crew fills_ | | | | |
