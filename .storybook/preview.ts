@@ -10,6 +10,15 @@ import '../src/design/one-and-done.css';
 
 import { theme, type ThemeMode } from '../src/design/tokens/theme';
 
+// LEGACY TOKEN COLLISION (DESIGN.md §3.8, scale.ts
+// JH_LEGACY_TOKEN_COLLISIONS): this decorator injects --jh-border and
+// --jh-secondary from theme.ts, while jh-theme.ts themeToCssVars()
+// emits the same names from a theme pack with different values
+// (secondary: amber here, slate/sage in packs). Last layer wins.
+// Do not rely on --jh-secondary for hue/meaning; theme pack is the
+// authority for --jh-border inside themed surfaces. Phased fix:
+// rename these preview tokens to --jh-legacy-*, migrate, delete.
+
 const withJobHunterTheme: Decorator = (Story, context) => {
   const mode = (context.globals.theme as ThemeMode) ?? 'light';
   const palette = theme[mode].palette;
@@ -84,11 +93,6 @@ const preview: Preview = {
     },
   },
   parameters: {
-    options: {
-      storySort: {
-        order: ['Foundations', 'Shared Components', 'Root', 'Hunt', 'Bounty', 'Blog', 'Admin', 'Feedback'],
-      },
-    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

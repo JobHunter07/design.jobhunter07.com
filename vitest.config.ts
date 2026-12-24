@@ -15,6 +15,15 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // Unit tests for token logic (DESIGN.md scale). Node only, no
+        // browser: `npx vitest run --project unit`.
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/**/*.test.ts'],
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
