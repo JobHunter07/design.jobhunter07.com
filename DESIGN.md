@@ -495,3 +495,58 @@ and confirm a single `og:image`/`twitter:image` (no duplicates),
 correct dims/alt; check Cloudflare `cf-cache-status` is not serving
 stale HTML. On 2026-12-24 all 8 sites were clean single v2 tags,
 Cloudflare DYNAMIC — cache key was the sole cause.
+## 7. Signed-In Header Avatar Chip (Brian QA, 2026-12-24)
+
+Every site with a signed-in state shows the same header chip. Plain
+name or email text alone (Root "Brian", Themes email pill, Blog
+person-icon + name) is a defect. Hunt is the reference implementation.
+
+**Chip contract (all sites):**
+- One pill button/link, `min-height:48px` touch target, containing in
+  order: round photo, display name, `expand_more` chevron (18px).
+- Photo: 38×38px, `border-radius:50%`, `object-fit:cover`, 2px ring
+  (`#E9D9AE` on dark header), `display:block`, `flex:none`.
+- Name: 14px bold; fall back name → email. Menu head repeats photo
+  (38px; 46px `.lg` on account page) + name + email small.
+- Menu: Account Settings, Sign Out (Sign Out lives in the menu, not
+  as a separate header button). `aria-haspopup`, `aria-expanded`,
+  `title`=email on the chip button.
+- Alt text: `alt=""` (decorative; name text beside it is the label).
+- `referrerpolicy="no-referrer"` on every avatar `<img>` — Google
+  profile photos (`lh3.googleusercontent.com`) 403/hotlink-block
+  without it on some referrers.
+- Fallback: no picture, or image `onerror`, → initials disc, same
+  38px circle, sage/clay fill (`--jh-sage #446B54` family; Hunt uses
+  clay), white 900-weight initials. Never a broken-image icon, never
+  person-glyph-only when a name is known.
+- CSP: if a site ships CSP, `img-src` must allow
+  `https://*.googleusercontent.com` (Google) and the Supabase
+  storage host if avatars are ever self-hosted. As of 2026-12-24 no
+  JobHunter07 site ships a CSP `img-src`, so nothing blocks avatars
+  today — do not add CSP without these hosts.
+
+**Where the picture comes from (two identity paths, same fields):**
+- Hunt (direct Google OAuth): `GET openidconnect.googleapis.com/v1/userinfo`
+  → `{sub, name, email, picture}` (`src/lib/google-auth.js`
+  `fetchIdentity`); chip in `src/App.jsx` `.acct-btn`, CSS
+  `src/index.css` `.acct-photo`.
+- Supabase SSO sites (Blog, Themes, Root, Bounty, Support): shared
+  `jh07-session` cookie (`Domain=.jobhunter07.com`) carries the
+  Supabase session; user object `user_metadata` holds
+  `full_name`/`name` and `avatar_url`/`picture` from the Google
+  identity. Server `/me` endpoints must pass `name` + `avatar_url`
+  through — stripping `user_metadata` (Themes worker `authenticate`)
+  is what leaves a site with email-only. Client-only sites may read
+  name+avatar from the session cookie / a `jh07-user-name` +
+  `jh07-user-avatar` localStorage pair written at sign-in, but the
+  pair must actually be written by the sign-in site.
+
+**Logo lockup reminder:** header mark is the compass in a dark
+square + wordmark + site subline on every site — an orange dot /
+plain shape in a dark square (Themes, 2026-12-24 QA) is a defect.
+
+**Regression test per site:** signed-in fixture with picture →
+`img` present, round, `referrerpolicy=no-referrer`; fixture without
+picture → initials disc; broken picture URL → initials via onerror;
+chip target ≥48px. Visual compare vs Hunt chip desktop/iPad/phone,
+light/dark.
