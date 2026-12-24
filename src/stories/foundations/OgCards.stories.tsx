@@ -16,6 +16,11 @@ function OgCards() {
     <main style={{ fontFamily: "'DM Sans',sans-serif", padding: 32, background: "#F5F7F6" }}>
       <h1 style={{ fontFamily: "'DM Serif Display',serif" }}>OG / Twitter Cards</h1>
       <p>1200×630, code-generated, versioned filenames for X cache-busting. Shown full-size and at X timeline width (504px).</p>
+      <p>
+        X caches cards ~7 days keyed to canonical og:url — UTMs do not bust it, and there is no force-refresh.
+        To share a new card immediately, tweet a never-seen path with its own og:url (e.g. jobhunter07.com/share/)
+        plus a versioned image (og-*-vN.png). Full pattern: DESIGN.md §6.
+      </p>
       {SITES.map(([name, file, alt]) => (
         <section key={file} style={{ marginBottom: 48 }}>
           <h2>{name}</h2>

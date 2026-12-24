@@ -467,3 +467,31 @@ Phase 3 Admin work. Gold/slate AA tokens: gold `#C9A227` fill-only
 with dark ink (6.59:1), gold text/boundaries `--jh-gold-ink
 #7A5C00` (6.00:1 on cream); slate `#94A3B8` dark-surface only
 (5.71–6.96:1), slate on light `#475569` (7.58:1).
+## 6. OG / Twitter Media — X Card Cache (Brian, 2026-12-24: "nice find please doc it")
+
+Every site ships a code-generated **1200×630** OG card:
+`og:image` + `og:image:width/height/alt`, `twitter:card`
+`summary_large_image`, `twitter:image` + alt. Cards live in
+Storybook Foundations/OG Cards (full-size + 504px X timeline +
+320px phone QA).
+
+**The finding:** X caches Twitter/OG card data for **~7 days keyed
+to the canonical `og:url`**, and UTM/query strings are
+normalized/stripped — a "fresh" utm URL does **not** bust the card
+cache. Changing `og:image` alone will not show on X until recrawl.
+There is no public X force-refresh; the Card Validator preview was
+removed in 2022.
+
+**Fix pattern (proven 2026-12-24):**
+1. Versioned image filename: `og-<site>-vN.png` (bump N every change).
+2. A never-seen path with its own `og:url` for immediate sharing —
+   e.g. `jobhunter07.com/share/` → `og-root-v3.png`, SEO canonical
+   still points home. Tweet that path; the bare domain refreshes on
+   X's own ~7-day recrawl.
+3. Fallback: attach the PNG natively to the tweet.
+
+**Before blaming cache, verify:** fetch the page as Twitterbot UA
+and confirm a single `og:image`/`twitter:image` (no duplicates),
+correct dims/alt; check Cloudflare `cf-cache-status` is not serving
+stale HTML. On 2026-12-24 all 8 sites were clean single v2 tags,
+Cloudflare DYNAMIC — cache key was the sole cause.
