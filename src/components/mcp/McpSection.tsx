@@ -71,7 +71,7 @@ const h2: CSSProperties = {
 const lede: CSSProperties = { color: 'var(--jh-muted)', fontSize: 17, lineHeight: 1.55, margin: '0 0 16px' };
 const small: CSSProperties = { color: 'var(--jh-muted)', fontSize: 14, lineHeight: 1.5, margin: 0 };
 const eyebrow: CSSProperties = {
-  fontSize: 11, fontWeight: 800, letterSpacing: '.14em',
+  fontFamily: 'var(--jh-font-body)', fontSize: 12, fontWeight: 800, letterSpacing: '.14em',
   textTransform: 'uppercase', color: 'var(--jh-cta)', margin: '0 0 8px',
 };
 const primaryBtn: CSSProperties = {

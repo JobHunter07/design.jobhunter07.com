@@ -16,7 +16,7 @@ const wrap: React.CSSProperties = {
 };
 const serif: React.CSSProperties = { fontFamily: 'Georgia,serif' };
 const kicker: React.CSSProperties = {
-  color: '#c6530a', fontWeight: 800, fontSize: 11, letterSpacing: '.12em',
+  fontFamily: "'DM Sans', system-ui, sans-serif", color: '#c6530a', fontWeight: 800, fontSize: 12, letterSpacing: '.12em',
 };
 const box = (bg: string, border: string): React.CSSProperties => ({
   background: bg, border: `1px solid ${border}`, borderRadius: 12,

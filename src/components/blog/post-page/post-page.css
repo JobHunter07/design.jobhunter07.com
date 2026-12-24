@@ -3,7 +3,7 @@
 .bpp-serif{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
 .bpp-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin:0 0 20px}
 .bpp-pale{background:var(--pale);border:1px solid var(--border);border-radius:16px;padding:18px;margin:14px 0}
-.bpp-kicker{color:var(--cta);font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.bpp-kicker{font-family:"DM Sans",system-ui,sans-serif;color:var(--cta);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .bpp-meta{color:var(--meta);font-size:14px}
 .bpp-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:26px;border:1px solid var(--sage);background:var(--sage);color:#fff!important;font-weight:700;text-decoration:none;cursor:pointer}
 .bpp-btn.orange{background:var(--cta);border-color:var(--cta)}

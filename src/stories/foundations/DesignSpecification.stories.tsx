@@ -3,7 +3,10 @@ import { useGlobals } from 'storybook/preview-api';
 import React from 'react';
 
 import {
+  JH_AA_TOKENS,
+  JH_APPROVED_DEFAULTS,
   JH_BRAND,
+  JH_HEADER,
   JH_BREAKPOINTS,
   JH_CONTRAST,
   JH_GRID,
@@ -241,6 +244,75 @@ const DesignSpecificationPage: React.FC<{ mode: ThemeMode }> = ({ mode }) => {
             />
           ))}
         </div>
+      </section>
+
+
+      <section style={section} aria-label="Approved defaults">
+        <h2 style={h2}>Approved Defaults — Brian, Land It All</h2>
+        <p style={body}>
+          Decided 2026-12-23, no longer open questions: button radius{' '}
+          {JH_APPROVED_DEFAULTS.buttonRadius}px (pill is chips/avatars only), card radius{' '}
+          {JH_APPROVED_DEFAULTS.cardRadius}px, mono kickers out — kickers and labels are DM Sans
+          at {JH_APPROVED_DEFAULTS.kickerSize}px (mono survives only for code, keys and config
+          names), the Themes H1 is Title Case like every other H1, and the one icon family is{' '}
+          {JH_APPROVED_DEFAULTS.iconFamily} (Outlined is drift).
+        </p>
+        <p style={{ ...body, fontFamily: JH_FONT_STACKS.body, fontSize: JH_APPROVED_DEFAULTS.kickerSize, letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, color: JH_BRAND.sage }}>
+          Kicker Example In DM Sans, Never Mono
+        </p>
+        <p style={small}>
+          AA tokens: gold {JH_AA_TOKENS.goldFill} is fill-only with dark ink (
+          {JH_AA_TOKENS.darkOnGoldFill}:1; white-on-gold fails) — gold text and essential
+          boundaries use gold-ink {JH_AA_TOKENS.goldInk} ({JH_AA_TOKENS.goldInkOnCream}:1 on
+          cream). Slate {JH_AA_TOKENS.slateOnDarkHex} is dark-surface only (
+          {JH_AA_TOKENS.slateOnDark}:1); slate on light is {JH_AA_TOKENS.slateOnLightHex} (
+          {JH_AA_TOKENS.slateOnLight}:1).
+        </p>
+      </section>
+
+      <section style={section} aria-label="Header and logo standard">
+        <h2 style={h2}>Header And Logo Standard — Same On Every Site</h2>
+        <div
+          data-jh-header-standard="true"
+          style={{
+            display: 'flex', alignItems: 'center', gap: JH_SPACING[3],
+            padding: `${JH_SPACING[3]}px ${JH_SPACING[4]}px`,
+            border: `1px solid ${palette.border}`, borderRadius: JH_RADIUS.card,
+            backgroundColor: palette.surface, marginBottom: JH_SPACING[4],
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: JH_HEADER.markSize, height: JH_HEADER.markSize, flex: 'none',
+              borderRadius: JH_HEADER.markRadius, backgroundColor: '#16281C',
+              display: 'grid', placeItems: 'center',
+            }}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Compass">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="#F5D76E" strokeWidth="2" />
+              <polygon points="12,5 15,12 12,19 9,12" fill="#F5D76E" />
+            </svg>
+          </span>
+          <span style={{ display: 'grid' }}>
+            <strong style={{ fontFamily: JH_FONT_STACKS.display, fontSize: JH_TYPE.h3.size, lineHeight: 1.1 }}>
+              JobHunter07
+            </strong>
+            <span style={{ fontSize: JH_HEADER.sublineSize, letterSpacing: '0.12em', textTransform: 'uppercase', color: JH_BRAND.sage, fontWeight: 700 }}>
+              Design · One-And-Done Matching
+            </span>
+          </span>
+          <span style={{ marginLeft: 'auto', minHeight: JH_HEADER.navTargetMin, display: 'inline-flex', alignItems: 'center', fontWeight: 600 }}>
+            Nav items: {JH_HEADER.navTargetMin}px targets
+          </span>
+        </div>
+        <p style={small}>
+          Compass in a dark square ({JH_HEADER.markSize}px mark, {JH_HEADER.markRadius}px radius)
+          + wordmark + site subline at {JH_HEADER.sublineSize}px minimum — never a gold circle,
+          never a 9.5px mono subline, one lockup size per breakpoint. One header treatment, one
+          footer (sage-900 class surface, {JH_HEADER.footerPaddingY}px / {JH_HEADER.footerPaddingX}px
+          padding). Current location is shown by icon + label + position, never color alone.
+        </p>
       </section>
 
       <section style={section} aria-label="Take and reject summary">

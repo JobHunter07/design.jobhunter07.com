@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  JH_AA_TOKENS,
+  JH_APPROVED_DEFAULTS,
   JH_BRAND,
+  JH_HEADER,
   JH_BREAKPOINTS,
   JH_CONTRAST,
   JH_DENSITY,
@@ -79,6 +82,38 @@ describe('JobHunter07 design scale (DESIGN.md)', () => {
     expect(vars['--jh-target-min']).toBe('48px');
     expect(vars['--jh-target-primary']).toBe('56px');
     expect(vars['--jh-radius-control']).toBe('12px');
+  });
+
+  it('Brian approved defaults (land it all, 2026-12-23) are locked', () => {
+    expect(JH_APPROVED_DEFAULTS).toMatchObject({
+      buttonRadius: 12,
+      cardRadius: 16,
+      kickerFont: 'body',
+      kickerSize: 12,
+      monoKickers: false,
+      iconFamily: 'Material Symbols Rounded',
+      themesH1Casing: 'Title Case',
+    });
+    expect(JH_APPROVED_DEFAULTS.buttonRadius).toBe(JH_RADIUS.control);
+    expect(JH_APPROVED_DEFAULTS.cardRadius).toBe(JH_RADIUS.card);
+  });
+
+  it('AA tokens: gold ink and slate pairs clear 4.5, white-on-gold-fill never used', () => {
+    expect(JH_AA_TOKENS.goldInk).toBe('#7A5C00');
+    expect(JH_AA_TOKENS.goldInkOnCream).toBeGreaterThanOrEqual(4.5);
+    expect(JH_AA_TOKENS.darkOnGoldFill).toBeGreaterThanOrEqual(4.5);
+    expect(JH_AA_TOKENS.slateOnDark).toBeGreaterThanOrEqual(4.5);
+    expect(JH_AA_TOKENS.slateOnLight).toBeGreaterThanOrEqual(4.5);
+    const vars = scaleToCssVars();
+    expect(vars['--jh-gold-ink']).toBe('#7A5C00');
+    expect(vars['--jh-font-kicker']).toContain('DM Sans');
+    expect(vars['--jh-radius-card']).toBe('16px');
+  });
+
+  it('header/logo standard: dark-square compass, subline at the 12px floor', () => {
+    expect(JH_HEADER).toMatchObject({ markSize: 40, markRadius: 12, sublineSize: 12 });
+    expect(JH_HEADER.navTargetMin).toBe(48);
+    expect(JH_HEADER.footerPaddingY).toBe(32);
   });
 
   it('documents the legacy --jh-border / --jh-secondary collision', () => {

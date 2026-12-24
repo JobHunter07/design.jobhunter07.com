@@ -7,7 +7,7 @@
 .bv2 a { color: inherit; text-decoration: none; }
 .bv2 .bv2-wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
 .bv2 .bv2-card { background: var(--bv2-card); border: 1px solid var(--bv2-border); border-radius: 20px; padding: 24px; }
-.bv2 .bv2-kicker { color: var(--bv2-cta); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.bv2 .bv2-kicker { font-family: "DM Sans", system-ui, sans-serif; color: var(--bv2-cta); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .bv2 .bv2-meta { color: var(--bv2-meta); font-size: 14px; line-height: 1.45; }
 .bv2 .bv2-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 26px; font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; }
 .bv2 .bv2-btn-sage { background: var(--bv2-sage); color: var(--bv2-white); }

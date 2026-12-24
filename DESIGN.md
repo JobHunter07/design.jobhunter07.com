@@ -12,6 +12,18 @@ This spec synthesizes six design systems (official docs, retrieved
 sites against it. Where a source system conflicts with a
 non-negotiable, the non-negotiable wins.
 
+**Brian-approved defaults ("land it all", 2026-12-23) — decided, not
+open:** button radius **12px** (pill = chips/avatars only) · card
+radius **16px** · **mono kickers OUT** (kickers/labels are DM Sans
+12px; mono survives only for code, keys, config names) · **Themes H1
+is Title Case** like every other H1 · **Material Symbols Rounded** is
+the one icon family (Outlined is drift). Machine-readable:
+`JH_APPROVED_DEFAULTS` / `JH_AA_TOKENS` / `JH_HEADER` in scale.ts,
+unit-tested. Design Storybook landed these 2026-12-23 (48px floor,
+r12/r16, DM Sans kickers, gold-ink/slate AA tokens, header/logo
+standard story); per-site landing is tracked in the change folder's
+`test-results.md` and design#22 (issue stays OPEN for Brian).
+
 ## 0. Non-negotiables (win over every source system)
 
 1. **Brand:** sage `#446B54` (structure, selected states, secondary
@@ -20,8 +32,8 @@ non-negotiable, the non-negotiable wins.
    cards white, not cream.
 2. **Type:** DM Serif Display, Title Case headings; DM Sans body.
    Never body copy or form labels in DM Serif.
-3. **Icons:** Material icons only (one style family per surface;
-   Rounded is the default — see audit M4).
+3. **Icons:** Material Symbols **Rounded** only, every surface
+   (Brian, 2026-12-23). Outlined is drift.
 4. **ADD-first:** assume every seeker has a bad case of ADD and a very
    short attention span. One thing per screen, one entry at a time,
    UI holding their hand the entire way. Gamified wizard presentation,
@@ -221,8 +233,9 @@ Tokens: `--jh-text-{display,h1,h2,h3,body,body-small,label,caption}-{size,line-h
 200% text scaling/zoom with reflow and no clipped actions. Semantic
 heading order, one H1 per screen, no skipped levels; visual size ≠
 heading level. All-caps only for tiny eyebrow/kicker labels with
-letter-spacing, sparingly. Mono (JetBrains Mono kickers) is drift
-unless Brian rules it in (audit H4) — default: not in spec.
+letter-spacing, sparingly. **Kickers are DM Sans 12px — mono kickers
+are OUT (Brian, 2026-12-23)**; mono survives only for code, keys and
+config names. Every H1 is Title Case, Themes included.
 
 ### 3.4 Color and contrast
 
@@ -264,8 +277,7 @@ Computed 2026-12-23 (WCAG relative luminance):
 56px tall, Material icon + verb label, radius `--jh-radius-control`
 12px. Secondary: sage outline/filled, ≥48px. Tertiary/text: ≥48px
 target even if visually text. Pill (999px) is for chips/avatars
-only, not actions (audit M2 — pill-vs-10px split; 12px chosen,
-Brian to confirm). Orange is spent only on the next action and true
+only, not actions (Brian approved 12px, 2026-12-23). Orange is spent only on the next action and true
 alerts — if everything is orange, nothing is. Button padding from
 the scale (12/24 primary, 12/16 secondary). Focus: 2px
 `--jh-focus` ring + offset, visible always; selected ≠ focused, both
@@ -446,8 +458,12 @@ muted-text pairs re-validated with margin; container widths aligned
 (wizard 720 / browse 1200); focus-visible everywhere. Verify: A-to-Z
 suite green, E2E live after deploy, Clarity signal re-check.
 
-**Brian decisions queued:** button radius 12 vs pill (default chosen:
-12, pill = chips); card radius 16 default vs pack 20; mono kickers
-in/out (default: out); Themes sentence-case H1 keep/change; Material
-icon adoption scope for Blog/Root/Themes/Admin; Admin live-source
-confirmation before Phase 3 Admin work.
+**Brian decisions — DECIDED 2026-12-23 ("land it all"):** button
+radius 12 (pill = chips only); card radius 16; mono kickers OUT
+(DM Sans kickers); Themes H1 Title Case; Material Symbols Rounded
+everywhere icons exist (adopt on Blog/Root/Themes/Admin in their
+site phases). Still open: Admin live-source confirmation before
+Phase 3 Admin work. Gold/slate AA tokens: gold `#C9A227` fill-only
+with dark ink (6.59:1), gold text/boundaries `--jh-gold-ink
+#7A5C00` (6.00:1 on cream); slate `#94A3B8` dark-surface only
+(5.71–6.96:1), slate on light `#475569` (7.58:1).

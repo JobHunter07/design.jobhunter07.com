@@ -248,9 +248,10 @@ function Foundations() {
           ]}
         />
         <p className="note" style={{ marginTop: 10 }}>
-          A score is never shown without its breakdown. Palette: forest #16281C, moss #2F5D3A, gold #C9A227,
-          cream paper #FDFAF3. DM Serif Display headings, DM Sans body, JetBrains Mono for figures, Material
-          Symbols Rounded for icons — one icon style, no emoji.
+          A score is never shown without its breakdown. Palette: forest #16281C, moss #2F5D3A, gold #C9A227 fill-only (gold text/borders use AA gold-ink #7A5C00),
+          cream paper #FDFAF3. DM Serif Display headings, DM Sans body and kickers (mono kickers out),
+          Material Symbols Rounded for icons — one icon style, no emoji. Buttons radius 12, cards radius 16,
+          48px touch floor / 56px primary (Brian approved defaults, DESIGN.md).
         </p>
       </div>
     </Ood>
@@ -265,7 +266,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Foundations — the primitives every One-and-Done surface is built from: buttons, pills, chips and tags, the quest stepper, trophy badges, the Tracker guide bubble, and the Fit Score breakdown. Palette: forest #16281C, moss #2F5D3A, gold #C9A227, cream paper #FDFAF3.',
+          'Foundations — the primitives every One-and-Done surface is built from: buttons, pills, chips and tags, the quest stepper, trophy badges, the Tracker guide bubble, and the Fit Score breakdown. Palette: forest #16281C, moss #2F5D3A, gold #C9A227 fill-only with AA gold-ink #7A5C00, cream paper #FDFAF3. Button radius 12, card radius 16, DM Sans kickers, Material Symbols Rounded.',
       },
     },
   },

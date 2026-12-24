@@ -161,6 +161,62 @@ export const JH_RADIUS = {
   pill: 999,
 } as const;
 
+
+/**
+ * Brian-approved defaults — "land it all" (2026-12-23). These close the
+ * audit's open questions; they are decisions, not suggestions:
+ * button radius 12 (pill = chips/avatars only), card radius 16,
+ * mono kickers OUT (kickers/labels are DM Sans; mono survives only for
+ * code, keys and config names), Themes H1 is Title Case like every
+ * other H1, and the one icon family is Material Symbols Rounded
+ * (Outlined is drift wherever it appears).
+ */
+export const JH_APPROVED_DEFAULTS = {
+  buttonRadius: 12,
+  cardRadius: 16,
+  kickerFont: 'body',
+  kickerSize: 12,
+  monoKickers: false,
+  iconFamily: 'Material Symbols Rounded',
+  themesH1Casing: 'Title Case',
+} as const;
+
+/**
+ * AA-safe replacements for the audit's slate/gold fails (M6).
+ * Gold #C9A227 is a FILL only: dark ink on it is 6.59:1, but white on
+ * it is 2.42:1 and gold text/borders on cream are 2.32:1 — both fail.
+ * Gold as text or an essential boundary uses --jh-gold-ink #7A5C00
+ * (6.00:1 on cream #FDFAF3, 6.25:1 white-on). Slate #94A3B8 passes on
+ * dark surfaces only (6.96:1 on #0F172A, 5.71:1 on #1E293B; 2.56:1 on
+ * white — fail); slate text on light uses #475569 (7.58:1 on white).
+ */
+export const JH_AA_TOKENS = {
+  goldFill: '#C9A227',
+  goldInk: '#7A5C00',
+  goldInkOnCream: 6.0,
+  darkOnGoldFill: 6.59,
+  slateOnDarkHex: '#94A3B8',
+  slateOnDark: 5.71,
+  slateOnLightHex: '#475569',
+  slateOnLight: 7.58,
+} as const;
+
+/**
+ * Header/logo standard (audit H5): the same lockup on every site —
+ * compass in a dark square (40px mark, 12px radius) + wordmark +
+ * site subline at the 12px floor (never 9.5-11px, never mono).
+ * Nav items are 48px targets; one footer treatment, sage-900 class
+ * surface, 32px vertical / 24px horizontal padding (on-scale).
+ */
+export const JH_HEADER = {
+  markSize: 40,
+  markRadius: 12,
+  sublineSize: 12,
+  navTargetMin: 48,
+  footerPaddingY: 32,
+  footerPaddingX: 24,
+} as const;
+
 export type JhDensityKey = 'compact' | 'comfortable' | 'roomy';
 
 /**
@@ -231,5 +287,7 @@ export function scaleToCssVars(): Record<string, string> {
   vars['--jh-radius-control'] = `${JH_RADIUS.control}px`;
   vars['--jh-radius-card'] = `${JH_RADIUS.card}px`;
   vars['--jh-wizard-max-width'] = `${JH_GRID.wizardMaxWidth}px`;
+  vars['--jh-gold-ink'] = JH_AA_TOKENS.goldInk;
+  vars['--jh-font-kicker'] = JH_FONT_STACKS.body;
   return vars;
 }

@@ -173,7 +173,7 @@
 .tok table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 760px; }
 .tok th, .tok td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e8efea; vertical-align: middle; }
 .tok th { background: #f5f9f6; }
-.tok .tok-dot { width: 20px; height: 20px; border-radius: 6px; border: 1px solid #94a3b8; display: inline-block; vertical-align: -4px; margin-right: 8px; }
+.tok .tok-dot { width: 20px; height: 20px; border-radius: 6px; border: 1px solid #475569; /* AA slate on light (was #94a3b8, 2.56:1 fail) */ display: inline-block; vertical-align: -4px; margin-right: 8px; }
 .tok code { font-size: 13px; }
 
 @media (max-width: 1020px) {
