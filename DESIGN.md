@@ -307,11 +307,98 @@ treatment, sage-900 class surface, on-scale padding (32/24).
 ### 3.7 Motion
 
 Motion explains change (where did this come from, what happens
-next); it never decorates a wizard step. Durations 150–250ms,
-ease-out for entrances. **`prefers-reduced-motion` is respected
-everywhere:** no parallax, no auto-playing animation, transitions
-reduce to opacity or none. Nothing flashes; nothing moves the
-primary action while the user is aiming at it.
+next); it never decorates a wizard step. Brian, 2026-12-29: nine UI
+animation libraries reviewed (source
+https://x.com/maxinspo/status/2137854867913818434; research record
+`jobhunter07/motion-dec29/research.md`). Patterns land here as tokens
++ Storybook demos first (`Foundations/Motion`,
+`src/stories/foundations/Motion.stories.tsx`); **no animation
+dependency is added to this repo**, and a site installs a package
+only when its own change proves need, bundle cost, and
+reduced-motion behaviour. Machine-readable half:
+`src/design/tokens/motion.ts` (+ `motion.test.ts`).
+
+**Durations — one scale, no mixing** (like spacing §3.1):
+`--jh-motion-duration-instant:0ms` (reduced motion; state that must
+simply be true), `-fast:120ms` (press feedback, toggle thumb, copy
+confirmation), `-base:200ms` (default entrance/settle/progress),
+`-slow:320ms` (rolling digits, spring settle, one deliberate
+reveal — the ceiling). Nothing seeker-facing animates longer.
+
+**Easing tokens** (`--jh-ease-*`; bezier-easing pattern — the same
+four numbers drive CSS `cubic-bezier()` and any JS easing; off-token
+curves are defects):
+
+| Token | cubic-bezier | Use |
+|---|---|---|
+| `trail-out` | `(0.22, 1, 0.36, 1)` | Default entrance / settle |
+| `trail-in` | `(0.64, 0, 0.78, 0)` | Exit only; never blocks the next thing |
+| `gate-in` | `(0.16, 1, 0.3, 1)` | Hard-gate / match-card reveal, slow duration |
+| `spring-soft` | `(0.34, 1.56, 0.64, 1)` | CSS spring approx.: toggle, copy check |
+| `spring-snappy` | `(0.34, 1.3, 0.64, 1)` | CSS spring approx.: press/selected feedback |
+| `linear` | `linear` | Progress fill and loading only |
+
+Real JS springs (Motion pattern): soft = stiffness 170 / damping 26
+/ mass 1; snappy = 300 / 30 / 1. Where Motion is adopted on a site:
+`LazyMotion` + `<MotionConfig reducedMotion="user">` at the root.
+
+**Reduced motion is ALWAYS instant.** `prefers-reduced-motion:
+reduce` (or an in-app toggle) means duration **0** and the final
+state immediately — not shorter, not an opacity fade that still
+takes time. No parallax, no auto-playing or looping animation,
+nothing flashes. This is encoded as `motionDuration(key, reduced)`
+returning 0 and regression-tested for every duration token.
+
+**ADD rule + targets.** One moving thing per screen, guiding the eye
+to the one next action; never loops, marquees, sparkles, ambient
+backgrounds, or pointer-follow effects competing with content.
+Targets stay ≥48px (§3.5) during and after motion; nothing moves
+the primary action while the user is aiming at it. Feedback is
+icon/text/shape, never color alone (§3.4).
+
+**iPad perf budget + no CLS.** iPad Safari is the reference device.
+Animate `transform` and `opacity` only — width/height/top/left
+animation is banned; progress fills use `scaleX`. Reserve final
+space up front (tabular numerals for rolling digits, fixed-size
+loading buttons) so layout shift is **0**. Backdrop-filter
+displacement, WebGL/canvas loops, and pointer-follow effects are
+guilty until proven cheap on iPad. Numbers animate on value
+*change*, never as a count-up loop on page load; one hero number
+per screen.
+
+**Library adopt / defer / reject** (licenses/sizes from research
+2026-12-29; mostly MIT — React Bits + Animate UI are MIT + Commons
+Clause: usable in JobHunter07's own product, **never in template
+packs or anything sold as a kit**):
+
+| Library | Repo | Verdict | Pattern / reason | License / size |
+|---|---|---|---|---|
+| NumberFlow | `barvian/number-flow` | **Adopt pattern** | Rolling digits (Fit Score/pay/counts), on-change only, reduced-motion default on | MIT; ~6–9 kB gzip |
+| Motion | `motiondivision/motion` | **Adopt pattern** | Core engine where JS motion is needed; springs + layout settle, LazyMotion | MIT core (Motion+ skipped); ~34 kB full / ~4.6 kB LazyMotion start |
+| bezier-easing | `gre/bezier-easing` | **Adopt tokens** | Curves as shared data above; package only where JS interpolates | MIT; ~1–2 kB est. |
+| affectUI | `flohoeller/affectui` | Defer — Design only | Agent-UI patterns trialled in Storybook (React 19); blocks Hunt React 18; Pro skipped | MIT free items; per-file |
+| Magic UI | `magicuidesign/magicui` | Defer — Design only | Copy/progress patterns demoed here; Tailwind beside MUI + weak reduced-motion coverage block sites | MIT free (Pro skipped); per-component + Motion |
+| React Bits | `DavidHDev/react-bits` | Defer — Design only, **prioritized trial** (Brian 2026-12-29) | Tasteful CSS-variant pieces demoed in Foundations/Motion: hero headline reveal, subtle static background, spotlight/tilt card; no distracting text/looping/WebGL on seeker surfaces | MIT + Commons Clause — never template packs |
+| Animate UI | `imskyleen/animate-ui` | Defer — Design only | Toggle/loading patterns reimplemented here; duplicates MUI primitives | MIT + Commons Clause — never template packs |
+| dnd-kit | `clauderic/dnd-kit` | Defer | No reorder feature exists; adopt only for real drag + keyboard alternative + 48px handles | MIT; legacy core ~13.9 kB gzip, new line pre-1.0 |
+| Liquid Glass React | `rdev/liquid-glass-react` | **Reject** | ~33 kB, React 19 peer, Safari/iPad displacement invisible, stale since Jun 2025, contrast risk | MIT; ~33 kB gzip |
+
+Demos in `Foundations/Motion` (CSS/JS, sage `#446B54` / orange
+`#C75109`, DM fonts, Title Case): rolling number, spring/gate card
+reveal, copy-button feedback, progress bar, toggle, loading button,
+easing-curve visualizer, reduced-motion toggle, plus the prioritized
+React Bits trial (hero headline reveal, subtle static background,
+spotlight/tilt card — CSS-variant style reimplementations, static
+under reduced motion, no copied source). Site crews copy the tokens
+and behaviour, not the demo code wholesale.
+
+**React Bits MCP workflow (note only):** shadcn registry
+`@react-bits` at `https://reactbits.dev/r/{name}.json`
+(https://reactbits.dev/get-started/mcp). A separate crew is
+evaluating MCP config / `components.json`; this change deliberately
+adds no `components.json` to avoid collision. Any component pulled
+through that registry still passes §3.7 (tokens, reduced-motion
+instant, iPad budget, Commons-Clause kit ban) before site use.
 
 ### 3.8 Tokens — two layers, density, legacy collision
 
