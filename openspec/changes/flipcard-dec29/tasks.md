@@ -1,0 +1,8 @@
+- [x] Exact React Bits FlipCard source fetched to assets/
+- [x] check_flipcard red first
+- [x] FlipCard component + card anatomy wired
+- [x] Journey tests: flip keyboard/tap/drag, reply-from-back does not flip
+- [x] Visual compare desktop/iPad/phone screenshots
+- [ ] Harness green, PR auto-merge on green, deploy, E2E live bundle verify
+- [ ] Brian signed-in iPad check (named, not claimed)
+- Issue #26 stays OPEN for Brian
