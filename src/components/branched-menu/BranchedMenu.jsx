@@ -14,7 +14,7 @@
  *
  * JobHunter07 Admin adaptations: @hugeicons replaced with Material Symbols
  * Rounded element icons (icon prop is a React element; string icons render
- * as Material Symbols ligatures), chevron is expand_more, controlled
+ * as Material Symbols ligatures), chevron is an inline SVG (no icon-font ligature), controlled
  * `active` + `ariaLabel` + child `badge` added, aria-current="page",
  * keyboard arrows/Home/End, DM Sans, trail-out easing, 48px head rows,
  * reduced-motion instant. Props/defaults otherwise as upstream.
@@ -46,7 +46,7 @@ const PAD = 6;
 const MARK = 16;
 
 const renderIcon = icon =>
-  isValidElement(icon) ? icon : <span className="ms branched-ms" aria-hidden="true">{icon}</span>;
+  isValidElement(icon) ? icon : <span className="material-symbols-rounded branched-ms" aria-hidden="true">{icon}</span>;
 const toSet = open => new Set(Array.isArray(open) ? open : open >= 0 ? [open] : []);
 
 export default function BranchedMenu({
@@ -184,7 +184,7 @@ export default function BranchedMenu({
               {item.label}
               {kids ? (
                 <span className="branched-menu__chevron" aria-hidden="true">
-                  <span className="ms branched-ms" aria-hidden="true">expand_more</span>
+                  <svg className="branched-ms" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
               ) : null}
             </button>
