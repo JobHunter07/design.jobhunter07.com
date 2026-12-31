@@ -5,7 +5,8 @@ import {
   formatMoney, formatWhenET, funnel, filterSessions, toCsv, statusLabel,
   CRUD_OPS, API_NO_DELETE, DEFAULT_WRITE_GATES, SAMPLE_WRITE_GATES_ON,
   gateAllows, validateCrudForm, changePreview, confirmationMatches,
-  applySimulatedCrud, opsFor,
+  applySimulatedCrud, opsFor, visibleFields, paymentActionsFor,
+  defaultValues, paramsFromValues, DEFAULT_SETTINGS, findOp,
 } from './stripeSection.js';
 
 describe('stripeSection pure logic', () => {
@@ -204,5 +205,64 @@ describe('stripeSection pure logic', () => {
       expect(src).not.toContain('className="ms');
       expect(src).not.toMatch(/>payments<|>receipt_long<|>attach_money</);
     }
+  });
+});
+
+describe('stripe CRUD gaps (Dec 31)', () => {
+  it('coupon repeating shows/validates/submits duration_in_months only when repeating', () => {
+    const create = findOp('coupons', 'create');
+    const names = (v: Record<string, unknown>) =>
+      visibleFields(create, v).map((f: {name:string}) => f.name);
+    expect(names({ duration: 'once' })).not.toContain('durationInMonths');
+    expect(names({ duration: 'repeating' })).toContain('durationInMonths');
+    const base = { name: 'Launch', percentOff: '10', duration: 'repeating' };
+    expect(validateCrudForm(create, base)).toHaveProperty('durationInMonths');
+    expect(validateCrudForm(create, { ...base, durationInMonths: '0' }))
+      .toHaveProperty('durationInMonths');
+    expect(validateCrudForm(create, { ...base, durationInMonths: '3' })).toEqual({});
+    expect((paramsFromValues(create, { ...base, durationInMonths: '3' }) as Record<string, unknown>)
+      .durationInMonths).toBe(3);
+  });
+  it('payment row actions cover PI capture/cancel/confirm and charge capture', () => {
+    const acts = (row: Record<string, unknown>) =>
+      paymentActionsFor(row).map((a: {resource:string;op:string}) =>
+        a.resource + '.' + a.op);
+    expect(acts({ id: 'pi_1', status: 'requires_capture' }))
+      .toContain('paymentIntents.capture');
+    expect(acts({ id: 'pi_1', status: 'requires_confirmation' }))
+      .toEqual(expect.arrayContaining(
+        ['paymentIntents.confirm', 'paymentIntents.cancel']));
+    expect(acts({ id: 'ch_1', status: 'pending', captured: false }))
+      .toContain('charges.capture');
+    expect(findOp('paymentIntents', 'cancel').verb).toBeUndefined();
+    expect(confirmationMatches(findOp('paymentIntents', 'capture'),
+      { verb: 'CAPTURE', amount: '50.00' }, 5000)).toBe(true);
+  });
+  it('checkout success URL is explicit, settings-defaulted, https only', () => {
+    const create = findOp('checkoutSessions', 'create');
+    expect(DEFAULT_SETTINGS.checkoutSuccessUrl)
+      .toBe('https://bounty.jobhunter07.com/');
+    expect((defaultValues(create, null) as Record<string, unknown>).successUrl)
+      .toBe('https://bounty.jobhunter07.com/');
+    expect(validateCrudForm(create, { priceId: 'price_1', mode: 'payment',
+      successUrl: 'http://example.com/' })).toHaveProperty('successUrl');
+    expect(validateCrudForm(create, { priceId: 'price_1', mode: 'payment',
+      successUrl: 'https://bounty.jobhunter07.com/' })).toEqual({});
+  });
+  it('subscription update edits all items and keeps single-item seeding', () => {
+    const update = findOp('subscriptions', 'update');
+    const row = SAMPLE_STRIPE_DATA.subscriptions[0] as unknown as
+      { items: Array<Record<string, unknown>> };
+    expect(row.items.length).toBeGreaterThanOrEqual(2);
+    expect((defaultValues(update, row) as Record<string, unknown>).items).toHaveLength(row.items.length);
+    expect((defaultValues(update, { priceId: 'price_9', quantity: 2 }) as Record<string, unknown>).items)
+      .toEqual([{ priceId: 'price_9', quantity: 2 }]);
+    expect(validateCrudForm(update, { items: [] })).toHaveProperty('items');
+    expect((paramsFromValues(update, { items: [
+      { id: 'si_1', priceId: 'price_1', quantity: '2' },
+      { id: 'si_2', priceId: 'price_2', quantity: 1, deleted: true },
+    ] }) as Record<string, unknown>).items).toEqual([
+      { id: 'si_1', priceId: 'price_1', quantity: 2 },
+      { id: 'si_2', deleted: true }]);
   });
 });
