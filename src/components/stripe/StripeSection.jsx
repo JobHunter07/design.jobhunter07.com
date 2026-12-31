@@ -4,6 +4,7 @@ import {
   formatWhenET, statusLabel, funnel, filterSessions, toCsv,
   API_NO_DELETE, findOp, gateAllows, validateCrudForm, defaultValues,
   paramsFromValues, changePreview, confirmationMatches, applySimulatedCrud,
+  visibleFields, paymentActionsFor,
 } from "./stripeSection.js";
 import "./stripe-section.css";
 
@@ -102,7 +103,7 @@ export default function StripeSection({
   const buildCrud = (resource, op, row, preset) => {
     const opDef = findOp(resource, op);
     if (!opDef) return null;
-    const before = defaultValues(opDef, row);
+    const before = defaultValues(opDef, row, cfg);
     return {
       opDef, row: row || null, before,
       values: { ...before, ...((preset && preset.values) || {}) },
@@ -353,7 +354,7 @@ export default function StripeSection({
   );
 
   const paymentsView = simple("Payments",
-    "Charges that reached Stripe, succeeded or failed. Refund, capture or cancel from the row.",
+    "Charges that reached Stripe, succeeded or failed. Capture, confirm, cancel or refund from the row — capture and confirm move money, so they ask for the typed verb and exact amount.",
     links.payments, d.payments, "No Payments Yet",
     "When someone pays, the charge, fee and net will show here.",
     [
@@ -366,13 +367,12 @@ export default function StripeSection({
       { label: "When", render: (r) => formatWhenET(r.created) },
       { label: "Actions", noLabel: true, render: (r) => (
         <RowActions id={r.id} dashboardUrl={r.dashboardUrl}>
-          {r.status === "succeeded" && !r.refunded && (
-            <ActionBtn resource="refunds" op="create" row={r} label="Refund"
-              preset={{ values: { amount: (r.amount / 100).toFixed(2), reason: "requested_by_customer" } }} />)}
-          {r.status === "requires_capture" && <>
-            <ActionBtn resource="paymentIntents" op="capture" row={r} label="Capture" />
-            <ActionBtn resource="paymentIntents" op="cancel" row={r} label="Cancel" /></>}
-          <ActionBtn resource="charges" op="update" row={r} label="Edit" />
+          {paymentActionsFor(r).map((a) => (
+            <ActionBtn key={a.resource + "." + a.op} resource={a.resource}
+              op={a.op} row={r} label={a.label}
+              preset={a.op === "create" && a.resource === "refunds"
+                ? { values: { amount: (r.amount / 100).toFixed(2),
+                    reason: "requested_by_customer" } } : undefined} />))}
         </RowActions>) },
     ], "payments",
     <><GateBanner gate="payments" /><Toolbar>
@@ -389,7 +389,10 @@ export default function StripeSection({
       { label: "Status", render: (r) => <><Chip value={r.status} />
         {r.collectionPaused && <> <Chip value="paused" /></>}</> },
       { label: "Customer", render: (r) => r.customerEmail || "—" },
-      { label: "Product", render: (r) => productLabel(r) },
+      { label: "Product", render: (r) => <>{productLabel(r)}
+        {(r.items || []).length > 1 && <span className="sts-meta"><br />
+          {r.items.length} items: {r.items.map((i) =>
+            (i.priceId || i.price || "—") + " ×" + (i.quantity ?? 1)).join("; ")}</span>}</> },
       { label: "Price", render: (r) => formatMoney(r.priceAmount, r.currency) + (r.interval ? " / " + r.interval : "") },
       { label: "Trial Ends", render: (r) => formatWhenET(r.trialEnd) },
       { label: "Period Ends", render: (r) => formatWhenET(r.currentPeriodEnd)
@@ -871,6 +874,50 @@ export default function StripeSection({
       values: { ...crud.values, [fld.name]: v },
       errors: { ...crud.errors, [fld.name]: undefined } });
     const err = crud.errors[fld.name];
+    if (fld.type === "items") {
+      const items = Array.isArray(value) ? value : [];
+      const liveCount = items.filter((i) => !i.deleted).length;
+      const patch = (idx, next) =>
+        set(items.map((i, j) => (j === idx ? { ...i, ...next } : i)));
+      return (
+        <div key={fld.name} className="sts-field sts-field-wide">
+          <span>{fld.label}</span>
+          {items.map((item, idx) => item.deleted ? (
+            <p key={idx} className="sts-meta">
+              Removing {item.priceId || item.id} on save.{" "}
+              <button type="button" className="sts-btn sts-btn-quiet"
+                onClick={() => patch(idx, { deleted: false })}>Undo Remove</button>
+            </p>
+          ) : (
+            <div key={idx} className="sts-item-row">
+              <label className="sts-field">Item {idx + 1} Price ID
+                <input type="text" value={item.priceId || ""}
+                  onChange={(e) => patch(idx, { priceId: e.target.value })} />
+              </label>
+              <label className="sts-field">Quantity
+                <input type="number" min="1" step="1" value={item.quantity ?? 1}
+                  onChange={(e) => patch(idx, { quantity: e.target.value })} />
+              </label>
+              <button type="button" className="sts-btn sts-btn-quiet sts-btn-danger"
+                disabled={liveCount <= 1}
+                title={liveCount <= 1
+                  ? "A subscription needs at least one item." : undefined}
+                onClick={() => item.id
+                  ? patch(idx, { deleted: true })
+                  : set(items.filter((_, j) => j !== idx))}>
+                Remove Item
+              </button>
+            </div>
+          ))}
+          <button type="button" className="sts-btn"
+            onClick={() => set([...items, { priceId: "", quantity: 1 }])}>
+            Add Item
+          </button>
+          {fld.help && <span className="sts-meta">{fld.help}</span>}
+          {err && <span className="sts-field-error" role="alert">{err}</span>}
+        </div>
+      );
+    }
     return (
       <label key={fld.name} className="sts-field">
         {fld.label}{fld.required ? " *" : ""}
@@ -931,7 +978,8 @@ export default function StripeSection({
             <p>{opDef.note}</p>)}
 
           {crud.step === "form" && (<>
-            <div className="sts-form-grid">{opDef.fields.map(renderField)}</div>
+            <div className="sts-form-grid">
+              {visibleFields(opDef, crud.values).map(renderField)}</div>
             <div className="sts-modal-actions">
               <button type="button" className="sts-btn" onClick={closeCrud}>Cancel</button>
               <button type="button" className="sts-btn sts-btn-primary" onClick={() => {

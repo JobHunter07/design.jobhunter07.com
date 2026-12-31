@@ -23,6 +23,9 @@ export interface StripeSettings {
   pageSize?: number;
   staleAfterMinutes?: number;
   expiryWarningHours?: number;
+  /** settings.stripe.admin.checkoutSuccessUrl — prefilled, editable
+   *  success URL on Create Checkout Session. */
+  checkoutSuccessUrl?: string;
 }
 
 /** settings stripe.admin.writes (contract-crud.md). Absent = all OFF. */

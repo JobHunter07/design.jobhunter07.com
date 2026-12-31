@@ -27,6 +27,10 @@ export const SUBSECTIONS = [
 
 export const DEFAULT_SETTINGS = {
   defaultRangeDays: 30, pageSize: 25, staleAfterMinutes: 5, expiryWarningHours: 6,
+  /* Where a checkout customer lands after paying when Brian creates
+     a session in Admin. Settings stripe.admin.checkoutSuccessUrl
+     overrides; never the silent root homepage (Dec 31 gap). */
+  checkoutSuccessUrl: "https://bounty.jobhunter07.com/",
 };
 
 export function formatMoney(cents, currency) {
@@ -124,9 +128,11 @@ export const SAMPLE_STRIPE_DATA = {
     { id: "pi_sample_03", status: "failed", amount: 5000, currency: "usd", fee: null, net: null, created: T - 2 * DAY - H, customerEmail: "lee@example.com", description: "Founding Member — Cohort 1", failureMessage: "Your card was declined. (sample)", refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
     { id: "pi_sample_04", status: "succeeded", amount: 5000, currency: "usd", fee: 175, net: 4825, created: T - 9 * DAY, customerEmail: "alex@example.com", description: "Founding Member — Cohort 1", failureMessage: null, refunded: true, dashboardUrl: DASHBOARD_LINKS.payments },
     { id: "pi_sample_05", status: "requires_capture", amount: 5000, currency: "usd", fee: null, net: null, created: T - 3 * H, customerEmail: "pat@example.com", description: "Founding Member — Cohort 1 (authorized, sample)", failureMessage: null, refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
+    { id: "pi_sample_06", status: "requires_confirmation", amount: 5000, currency: "usd", fee: null, net: null, created: T - 2 * H, customerEmail: "jane@example.com", description: "Founding Member — Cohort 1 (awaiting confirm, sample)", failureMessage: null, refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
+    { id: "ch_sample_01", status: "pending", captured: false, amount: 700, currency: "usd", fee: null, net: null, created: T - H, customerEmail: "sam@example.com", description: "Supporter (authorized charge, sample)", failureMessage: null, refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
   ],
   subscriptions: [
-    { id: "sub_sample_01", status: "active", customerEmail: "jane@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: null, currentPeriodEnd: T + 29 * DAY, cancelAtPeriodEnd: false, dashboardUrl: DASHBOARD_LINKS.subscriptions },
+    { id: "sub_sample_01", status: "active", customerEmail: "jane@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: null, currentPeriodEnd: T + 29 * DAY, cancelAtPeriodEnd: false, items: [{ id: "si_sample_01", priceId: "price_sample_01", quantity: 1 }, { id: "si_sample_02", priceId: "price_sample_02", quantity: 1 }], dashboardUrl: DASHBOARD_LINKS.subscriptions },
     { id: "sub_sample_02", status: "trialing", customerEmail: "robin@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: T + 3 * DAY, currentPeriodEnd: T + 3 * DAY, cancelAtPeriodEnd: false, dashboardUrl: DASHBOARD_LINKS.subscriptions },
     { id: "sub_sample_03", status: "past_due", customerEmail: "casey@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: null, currentPeriodEnd: T - 2 * DAY, cancelAtPeriodEnd: false, dashboardUrl: DASHBOARD_LINKS.subscriptions },
     { id: "sub_sample_04", status: "canceled", customerEmail: "drew@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: null, currentPeriodEnd: T - 12 * DAY, cancelAtPeriodEnd: true, dashboardUrl: DASHBOARD_LINKS.subscriptions },
@@ -345,8 +351,11 @@ export const CRUD_OPS = {
       F("amountOff", "Amount Off (USD)", "money"),
       F("duration", "Duration", "select",
         { options: ["once", "repeating", "forever"], required: true }),
+      F("durationInMonths", "Duration In Months", "number",
+        { showWhen: { field: "duration", equals: "repeating" },
+          help: "How many months a repeating discount runs. Required for repeating coupons." }),
       F("maxRedemptions", "Max Redemptions", "number"), metaF],
-      note: "Set percent off or amount off, not both." }),
+      note: "Set percent off or amount off, not both. A repeating coupon also needs its months." }),
     OP("coupons", "update", "Edit Coupon", 1, "catalog", { fields: [nameF(true), metaF],
       note: "Only the name and metadata can change. Discount terms are fixed at creation." }),
     OP("coupons", "delete", "Delete Coupon", 3, "catalog",
@@ -386,8 +395,8 @@ export const CRUD_OPS = {
         note: "Charges the customer's saved payment method. No raw card entry here." }),
     OP("subscriptions", "update", "Edit Subscription", 3, "billing",
       { verb: "SAVE", fields: [
-        F("priceId", "Price ID", "text"),
-        F("quantity", "Quantity", "number"),
+        F("items", "Subscription Items", "items",
+          { help: "Every item on the subscription. Add an item, remove one, or change a price or quantity. At least one item must stay." }),
         F("trialDays", "Trial Days Left", "number"), metaF],
         note: "Price or quantity changes can prorate the current period." }),
     OP("subscriptions", "cancelAtPeriodEnd", "Cancel At Period End", 2, "billing",
@@ -429,8 +438,11 @@ export const CRUD_OPS = {
       { verb: "CREATE", fields: [
         F("priceId", "Price ID", "text", { required: true }),
         F("customerEmail", "Customer Email", "email"),
-        F("mode", "Mode", "select", { options: ["subscription", "payment"], required: true })],
-        note: "The checkout URL is shown once and never stored or audited." }),
+        F("mode", "Mode", "select", { options: ["subscription", "payment"], required: true }),
+        F("successUrl", "Success URL (Where The Customer Lands After Paying)", "url",
+          { required: true, defaultFromSettings: "checkoutSuccessUrl",
+            help: "Prefilled from settings (stripe.admin.checkoutSuccessUrl). Edit it for this session if needed." })],
+        note: "The checkout URL is shown once and never stored or audited. The success URL is explicit — never a silent homepage." }),
     OP("checkoutSessions", "expire", "Expire Session", 2, "payments",
       { verb: "EXPIRE", destructive: true,
         note: "An open session stops accepting payment immediately." }),
@@ -444,7 +456,8 @@ export const CRUD_OPS = {
     OP("paymentIntents", "capture", "Capture Payment", 3, "payments",
       { verb: "CAPTURE", money: true, note: "Collects an authorized payment in full." }),
     OP("paymentIntents", "cancel", "Cancel Payment Intent", 2, "payments",
-      { verb: "CANCEL", destructive: true }),
+      { destructive: true,
+        note: "Plain confirm: canceling collects no money. Capture and confirm move money, so those ask you to type the verb and exact amount." }),
     OP("paymentIntents", "confirm", "Confirm With Saved Method", 3, "payments",
       { verb: "CONFIRM", money: true, fields: [
         F("paymentMethodId", "Saved Payment Method ID", "text", { required: true })],
@@ -454,7 +467,8 @@ export const CRUD_OPS = {
     OP("charges", "update", "Edit Charge", 1, "payments", { fields: [
       descF, F("receiptEmail", "Receipt Email", "email"), metaF] }),
     OP("charges", "capture", "Capture Charge", 3, "payments",
-      { verb: "CAPTURE", money: true }),
+      { verb: "CAPTURE", money: true,
+        note: "Collects an authorized charge in full." }),
   ],
   refunds: [
     OP("refunds", "create", "Create Refund", 3, "refunds",
@@ -546,6 +560,54 @@ export const opsFor = (resource) => CRUD_OPS[resource] || [];
 export const findOp = (resource, op) =>
   opsFor(resource).find((o) => o.op === op) || null;
 
+/* Fields visible for the current form values. A field with
+   showWhen only appears (and only validates / submits) while its
+   controlling field matches — e.g. coupon months when repeating. */
+export function visibleFields(opDef, values) {
+  const v = values || {};
+  return ((opDef && opDef.fields) || []).filter((f) =>
+    !f.showWhen || String(v[f.showWhen.field] ?? "") === f.showWhen.equals);
+}
+
+/* Row actions for one Payments row (Dec 31 gap). Payment-intent
+   rows (pi_) get capture/cancel/confirm by status; charge rows
+   (ch_) get charge capture while uncaptured. Capture/confirm are
+   money-moving (typed verb + amount in the modal); cancel is a
+   plain confirm. Edit targets the object the row actually is. */
+export function paymentActionsFor(row) {
+  const r = row || {};
+  const id = String(r.id || "");
+  const acts = [];
+  if (id.startsWith("ch_")) {
+    if (r.captured === false || r.status === "requires_capture"
+      || r.status === "pending")
+      acts.push({ resource: "charges", op: "capture", label: "Capture Charge" });
+    if (r.status === "succeeded" && !r.refunded)
+      acts.push({ resource: "refunds", op: "create", label: "Refund" });
+    acts.push({ resource: "charges", op: "update", label: "Edit" });
+    return acts;
+  }
+  if (r.status === "requires_capture")
+    acts.push({ resource: "paymentIntents", op: "capture", label: "Capture" });
+  if (r.status === "requires_confirmation"
+    || r.status === "requires_payment_method")
+    acts.push({ resource: "paymentIntents", op: "confirm", label: "Confirm" });
+  if (["requires_capture", "requires_confirmation",
+    "requires_payment_method", "requires_action"].includes(r.status))
+    acts.push({ resource: "paymentIntents", op: "cancel", label: "Cancel" });
+  if (r.status === "succeeded" && !r.refunded)
+    acts.push({ resource: "refunds", op: "create", label: "Refund" });
+  acts.push({ resource: "paymentIntents", op: "updateMetadata", label: "Edit" });
+  return acts;
+}
+
+export const isHttpsUrl = (raw) => {
+  try {
+    const u = new URL(String(raw || "").trim());
+    return u.protocol === "https:" && !!u.hostname;
+  } catch { return false; }
+};
+
 // Honest copy where the Stripe API cannot do the thing. Shown in UI.
 /** @type {Record<string, string>} */
 export const API_NO_DELETE = {
@@ -592,7 +654,7 @@ export function gateAllows(writeGates, opDef, params) {
 export function validateCrudForm(opDef, values) {
   const errors = {};
   const v = values || {};
-  for (const f of (opDef && opDef.fields) || []) {
+  for (const f of visibleFields(opDef, v)) {
     const raw = v[f.name];
     const empty = raw === undefined || raw === null || String(raw).trim() === "";
     if (f.required && f.type !== "checkbox" && empty) {
@@ -601,14 +663,32 @@ export function validateCrudForm(opDef, values) {
     if (empty) continue;
     if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(raw).trim()))
       errors[f.name] = "Enter a valid email address.";
-    if (f.type === "url" && !/^https:\/\//.test(String(raw).trim()))
-      errors[f.name] = "Enter an https:// URL.";
+    if (f.type === "url" && !isHttpsUrl(raw))
+      errors[f.name] = "Enter a valid https:// URL.";
     if (f.type === "money" && !(Number(raw) > 0))
       errors[f.name] = "Enter an amount above $0.00.";
     if (f.type === "percent" && !(Number(raw) > 0 && Number(raw) <= 100))
       errors[f.name] = "Enter a percent between 0 and 100.";
     if (f.type === "number" && !(Number(raw) >= 0))
       errors[f.name] = "Enter a number, 0 or more.";
+  }
+  if (opDef && opDef.resource === "coupons" && opDef.op === "create"
+    && v.duration === "repeating") {
+    const months = Number(v.durationInMonths);
+    if (!Number.isInteger(months) || months <= 0)
+      errors.durationInMonths =
+        "Duration In Months is required for a repeating coupon — a whole number, 1 or more.";
+  }
+  if (opDef && (opDef.fields || []).some((f) => f.type === "items")) {
+    const items = Array.isArray(v.items) ? v.items : [];
+    const live = items.filter((i) => i && !i.deleted);
+    if (!live.length)
+      errors.items = "Keep at least one subscription item.";
+    else if (live.some((i) => !String(i.priceId || "").trim()))
+      errors.items = "Every subscription item needs a Price ID.";
+    else if (live.some((i) => !Number.isInteger(Number(i.quantity))
+      || Number(i.quantity) <= 0))
+      errors.items = "Every subscription item needs a whole-number quantity, 1 or more.";
   }
   if (opDef && opDef.resource === "coupons" && opDef.op === "create") {
     const pct = String(v.percentOff || "").trim();
@@ -620,10 +700,25 @@ export function validateCrudForm(opDef, values) {
 }
 
 // Form defaults from a row (money cents -> dollars string).
-export function defaultValues(opDef, row) {
+// settings supplies defaultFromSettings fields (checkout success
+// URL); a single-item subscription row seeds one editable item.
+export function defaultValues(opDef, row, settings) {
   const out = {};
+  const cfg = { ...DEFAULT_SETTINGS, ...(settings || {}) };
   for (const f of (opDef && opDef.fields) || []) {
-    const raw = row ? row[f.from || f.name] : undefined;
+    if (f.type === "items") {
+      const items = row && Array.isArray(row.items) && row.items.length
+        ? row.items.map((i) => ({ ...(i.id ? { id: i.id } : {}),
+            priceId: i.priceId || i.price || "",
+            quantity: i.quantity == null ? 1 : i.quantity }))
+        : [{ priceId: (row && (row.priceId || row.price)) || "",
+            quantity: row && row.quantity != null ? row.quantity : 1 }];
+      out[f.name] = items;
+      continue;
+    }
+    const raw = row && row[f.from || f.name] !== undefined
+      ? row[f.from || f.name]
+      : f.defaultFromSettings ? cfg[f.defaultFromSettings] : undefined;
     if (f.type === "checkbox") out[f.name] = raw === undefined ? true : !!raw;
     else if (f.type === "money") out[f.name] = raw == null ? "" : (Number(raw) / 100).toFixed(2);
     else if (f.type === "select") out[f.name] = raw == null
@@ -636,8 +731,19 @@ export function defaultValues(opDef, row) {
 // Intent params: money fields become integer cents, numbers numeric.
 export function paramsFromValues(opDef, values) {
   const params = {};
-  for (const f of (opDef && opDef.fields) || []) {
+  for (const f of visibleFields(opDef, values)) {
     const raw = (values || {})[f.name];
+    if (f.type === "items") {
+      const items = (Array.isArray(raw) ? raw : [])
+        .filter((i) => i && (i.deleted ? i.id : String(i.priceId || "").trim()))
+        .map((i) => i.deleted
+          ? { id: i.id, deleted: true }
+          : { ...(i.id ? { id: i.id } : {}),
+              priceId: String(i.priceId).trim(),
+              quantity: Number(i.quantity) });
+      if (items.length) params[f.name] = items;
+      continue;
+    }
     if (raw === undefined || raw === null || String(raw).trim() === "") continue;
     if (f.type === "money") params[f.name + "Cents"] = Math.round(Number(raw) * 100);
     else if (f.type === "number" || f.type === "percent") params[f.name] = Number(raw);
@@ -648,6 +754,12 @@ export function paramsFromValues(opDef, values) {
 }
 
 const previewValue = (f, raw) => {
+  if (f.type === "items") {
+    const items = (Array.isArray(raw) ? raw : []).filter((i) => i && !i.deleted);
+    return items.length
+      ? items.map((i) => (i.priceId || "—") + " ×" + (i.quantity ?? 1)).join("; ")
+      : "—";
+  }
   if (raw === undefined || raw === null || String(raw).trim() === "") return "—";
   if (f.type === "money") return formatMoney(Math.round(Number(raw) * 100), "usd");
   if (f.type === "checkbox") return raw ? "Yes" : "No";
@@ -656,7 +768,7 @@ const previewValue = (f, raw) => {
 };
 
 export function changePreview(opDef, before, after) {
-  return ((opDef && opDef.fields) || []).map((f) => {
+  return visibleFields(opDef, after || before).map((f) => {
     const b = previewValue(f, before ? before[f.name] : undefined);
     const a = previewValue(f, after ? after[f.name] : undefined);
     return { field: f.name, label: f.label, before: b, after: a, changed: b !== a };
@@ -836,13 +948,20 @@ export function applySimulatedCrud(data, intent) {
     case "void": row.status = "void"; break;
     case "markUncollectible": row.status = "uncollectible"; break;
     case "expire": row.status = "expired"; break;
-    case "capture": row.status = "succeeded"; break;
+    case "capture": row.status = "succeeded"; row.captured = true; break;
     case "confirm": row.status = "succeeded"; break;
     case "cancel": row.status = "canceled"; break;
     case "cancelPending": row.status = "canceled"; break;
     case "saveEvidence": row.evidenceSaved = true; break;
     case "submitEvidence": row.status = "under_review"; break;
     case "close": row.status = "lost"; break;
+    case "update":
+      Object.assign(row, params);
+      if (resource === "subscriptions" && Array.isArray(params.items))
+        row.items = params.items.filter((i) => !i.deleted)
+          .map((i) => ({ ...(i.id ? { id: i.id } : {}),
+            priceId: i.priceId, quantity: i.quantity }));
+      break;
     default: Object.assign(row, params);
   }
   return done(label + " done (simulated).", { id });

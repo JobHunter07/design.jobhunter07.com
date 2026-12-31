@@ -210,3 +210,80 @@ export const ConnectionGates: Story = {
 export const EventsWebhooksCrud: Story = {
   name: 'Events & Webhooks CRUD', ...device('desktop1440'), render: () => at('events'),
 };
+
+/* ---- Dec 31 gaps: coupon repeating, PI/charge actions, checkout
+   success URL, multi-item subscription edit (simulated only) ---- */
+export const CreateCouponRepeating: Story = {
+  name: 'Create Coupon Repeating — Months Field', ...device('desktop1440'),
+  render: () => crud('coupons', { resource: 'coupons', op: 'create',
+    values: { name: 'Founding launch 10% (sample)', percentOff: '10',
+      duration: 'repeating', durationInMonths: '3' } }),
+};
+export const CreateCouponRepeatingIPad: Story = {
+  name: 'Create Coupon Repeating — iPad', ...device('ipad1180'),
+  render: () => crud('coupons', { resource: 'coupons', op: 'create',
+    values: { name: 'Founding launch 10% (sample)', percentOff: '10',
+      duration: 'repeating', durationInMonths: '' } }),
+};
+export const PaymentsRowActions: Story = {
+  name: 'Payments Row Actions — Capture Confirm Cancel', ...device('desktop1440'),
+  render: () => at('payments'),
+};
+export const CapturePaymentTypedConfirm: Story = {
+  name: 'Capture Payment — Typed Verb And Amount', ...device('desktop1440'),
+  render: () => crud('payments', { resource: 'paymentIntents', op: 'capture',
+    row: row(SAMPLE_STRIPE_DATA.payments, 'pi_sample_05'), step: 'confirm',
+    typed: { verb: 'CAPTURE', amount: '50.00' } }),
+};
+export const ConfirmPaymentForm: Story = {
+  name: 'Confirm Payment — Saved Method Form', ...device('ipad1180'),
+  render: () => crud('payments', { resource: 'paymentIntents', op: 'confirm',
+    row: row(SAMPLE_STRIPE_DATA.payments, 'pi_sample_06'),
+    values: { paymentMethodId: 'pm_sample_01' } }),
+};
+export const CancelPaymentPlainConfirm: Story = {
+  name: 'Cancel Payment — Plain Confirm', ...device('phone390'),
+  render: () => crud('payments', { resource: 'paymentIntents', op: 'cancel',
+    row: row(SAMPLE_STRIPE_DATA.payments, 'pi_sample_06'), step: 'confirm' }),
+};
+export const CaptureChargeTypedConfirm: Story = {
+  name: 'Capture Charge — Typed Verb And Amount', ...device('desktop1440'),
+  render: () => crud('payments', { resource: 'charges', op: 'capture',
+    row: row(SAMPLE_STRIPE_DATA.payments, 'ch_sample_01'), step: 'confirm',
+    typed: { verb: 'CAPTURE', amount: '7.00' } }),
+};
+export const CreateCheckoutSuccessUrl: Story = {
+  name: 'Create Checkout Session — Success URL', ...device('desktop1440'),
+  render: () => crud('sessions', { resource: 'checkoutSessions', op: 'create',
+    values: { priceId: 'price_sample_01', mode: 'subscription',
+      customerEmail: 'jane@example.com',
+      successUrl: 'https://bounty.jobhunter07.com/' } }),
+};
+export const CreateCheckoutSuccessUrlPhoneDark: Story = {
+  name: 'Create Checkout Session — Phone Dark', ...dark('phone390'),
+  render: () => crud('sessions', { resource: 'checkoutSessions', op: 'create',
+    values: { priceId: 'price_sample_01', mode: 'subscription',
+      successUrl: 'https://bounty.jobhunter07.com/' } }),
+};
+export const EditSubscriptionMultiItem: Story = {
+  name: 'Edit Subscription — Multi-Item', ...device('ipad1180'),
+  render: () => crud('subscriptions', { resource: 'subscriptions', op: 'update',
+    row: row(SAMPLE_STRIPE_DATA.subscriptions, 'sub_sample_01') }),
+};
+export const EditSubscriptionMultiItemPhoneDark: Story = {
+  name: 'Edit Subscription Multi-Item — Phone Dark', ...dark('phone390'),
+  render: () => crud('subscriptions', { resource: 'subscriptions', op: 'update',
+    row: row(SAMPLE_STRIPE_DATA.subscriptions, 'sub_sample_01'),
+    values: { items: [
+      { id: 'si_sample_01', priceId: 'price_sample_01', quantity: 2 },
+      { id: 'si_sample_02', priceId: 'price_sample_02', quantity: 1 },
+      { priceId: '', quantity: 1 }] } }),
+};
+export const EditSubscriptionMultiItemPreview: Story = {
+  name: 'Edit Subscription Multi-Item — Preview', ...device('desktop1440'),
+  render: () => crud('subscriptions', { resource: 'subscriptions', op: 'update',
+    row: row(SAMPLE_STRIPE_DATA.subscriptions, 'sub_sample_01'), step: 'preview',
+    values: { items: [
+      { id: 'si_sample_01', priceId: 'price_sample_01', quantity: 2 },
+      { id: 'si_sample_02', priceId: 'price_sample_02', quantity: 1, deleted: true }] } }),
+};

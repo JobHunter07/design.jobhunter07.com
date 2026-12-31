@@ -207,3 +207,18 @@
   .sts .sts-btn-sage { color: #16241a; }
   [data-theme="light"] .sts .sts-btn-sage { color: #fff; }
 }
+
+/* Dec 31 gaps: multi-item subscription editor (iPad-first rows). */
+.sts-form-grid .sts-field-wide { grid-column: 1 / -1; }
+.sts-item-row { display: flex; flex-wrap: wrap; gap: 10px 12px;
+  align-items: end; padding: 10px 12px; margin: 0 0 10px;
+  border: 1px solid var(--sts-sage-line); border-radius: 12px;
+  background: var(--sts-sage-soft); }
+.sts-item-row .sts-field { flex: 1 1 180px; min-width: 0; }
+.sts-item-row .sts-field + .sts-field { flex: 0 1 120px; }
+.sts-item-row .sts-btn { min-height: 48px; }
+@media (max-width: 700px) {
+  .sts-item-row .sts-field, .sts-item-row .sts-field + .sts-field {
+    flex: 1 1 100%; }
+  .sts-item-row .sts-btn { flex: 1 1 100%; justify-content: center; }
+}
