@@ -1,6 +1,11 @@
 // Admin > Stripe — pure logic + sample data (plain JS, shared
 // byte-identical between design Storybook and Admin; no TS, no MUI).
 // Money is integer minor units, times are epoch seconds (contract.md).
+// CRUD v2 (contract-crud.md): ops catalog, write gates (default OFF),
+// form validation, change-preview, typed confirmation, and simulated
+// local-state CRUD for Storybook/preview sample data only. Real writes
+// go through Admin onMutate -> POST /admin/stripe/mutate; this file
+// never fetches and never sees a secret.
 // Sample data is Storybook / preview only — never a production render.
 
 export const SUBSECTIONS = [
@@ -13,6 +18,7 @@ export const SUBSECTIONS = [
   { id: "coupons", label: "Coupons & Promotion Codes" },
   { id: "invoices", label: "Invoices" },
   { id: "payouts", label: "Payouts" },
+  { id: "tax", label: "Tax & Shipping Rates" },
   { id: "disputes", label: "Disputes & Refunds" },
   { id: "events", label: "Events & Webhooks" },
   { id: "reconciliation", label: "Reconciliation" },
@@ -117,6 +123,7 @@ export const SAMPLE_STRIPE_DATA = {
     { id: "pi_sample_02", status: "succeeded", amount: 700, currency: "usd", fee: 50, net: 650, created: T - 2 * DAY, customerEmail: "sam@example.com", description: "Supporter", failureMessage: null, refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
     { id: "pi_sample_03", status: "failed", amount: 5000, currency: "usd", fee: null, net: null, created: T - 2 * DAY - H, customerEmail: "lee@example.com", description: "Founding Member — Cohort 1", failureMessage: "Your card was declined. (sample)", refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
     { id: "pi_sample_04", status: "succeeded", amount: 5000, currency: "usd", fee: 175, net: 4825, created: T - 9 * DAY, customerEmail: "alex@example.com", description: "Founding Member — Cohort 1", failureMessage: null, refunded: true, dashboardUrl: DASHBOARD_LINKS.payments },
+    { id: "pi_sample_05", status: "requires_capture", amount: 5000, currency: "usd", fee: null, net: null, created: T - 3 * H, customerEmail: "pat@example.com", description: "Founding Member — Cohort 1 (authorized, sample)", failureMessage: null, refunded: false, dashboardUrl: DASHBOARD_LINKS.payments },
   ],
   subscriptions: [
     { id: "sub_sample_01", status: "active", customerEmail: "jane@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: null, currentPeriodEnd: T + 29 * DAY, cancelAtPeriodEnd: false, dashboardUrl: DASHBOARD_LINKS.subscriptions },
@@ -125,9 +132,9 @@ export const SAMPLE_STRIPE_DATA = {
     { id: "sub_sample_04", status: "canceled", customerEmail: "drew@example.com", productName: "Founding Member — Cohort 1", priceAmount: 5000, currency: "usd", interval: "month", cohort: "Cohort 1", trialEnd: null, currentPeriodEnd: T - 12 * DAY, cancelAtPeriodEnd: true, dashboardUrl: DASHBOARD_LINKS.subscriptions },
   ],
   customers: [
-    { id: "cus_sample_01", email: "jane@example.com", name: "Jane Example", created: T - 21 * DAY, subscriptions: 1, totalSpent: 10000, currency: "usd", delinquent: false, dashboardUrl: DASHBOARD_LINKS.customers },
-    { id: "cus_sample_02", email: "casey@example.com", name: "Casey Example", created: T - 32 * DAY, subscriptions: 1, totalSpent: 5000, currency: "usd", delinquent: true, dashboardUrl: DASHBOARD_LINKS.customers },
-    { id: "cus_sample_03", email: "sam@example.com", name: "Sam Example", created: T - 2 * DAY, subscriptions: 0, totalSpent: 700, currency: "usd", delinquent: false, dashboardUrl: DASHBOARD_LINKS.customers },
+    { id: "cus_sample_01", email: "jane@example.com", name: "Jane Example", description: "Founding Member (sample)", created: T - 21 * DAY, subscriptions: 1, totalSpent: 10000, currency: "usd", delinquent: false, paymentMethods: [{ id: "pm_sample_01", brand: "visa", last4: "4242" }], dashboardUrl: DASHBOARD_LINKS.customers },
+    { id: "cus_sample_02", email: "casey@example.com", name: "Casey Example", description: "", created: T - 32 * DAY, subscriptions: 1, totalSpent: 5000, currency: "usd", delinquent: true, paymentMethods: [{ id: "pm_sample_02", brand: "mastercard", last4: "4444" }], dashboardUrl: DASHBOARD_LINKS.customers },
+    { id: "cus_sample_03", email: "sam@example.com", name: "Sam Example", description: "", created: T - 2 * DAY, subscriptions: 0, totalSpent: 700, currency: "usd", delinquent: false, paymentMethods: [], dashboardUrl: DASHBOARD_LINKS.customers },
   ],
   products: [
     { id: "prod_sample_01", name: "Founding Member — Cohort 1", active: true, prices: [{ id: "price_sample_01", amount: 5000, currency: "usd", interval: "month", active: true }], dashboardUrl: DASHBOARD_LINKS.products },
@@ -147,6 +154,7 @@ export const SAMPLE_STRIPE_DATA = {
   invoices: [
     { id: "in_sample_01", status: "paid", amountDue: 5000, amountPaid: 5000, currency: "usd", customerEmail: "jane@example.com", dueDate: null, created: T - DAY, dashboardUrl: DASHBOARD_LINKS.invoices },
     { id: "in_sample_02", status: "open", amountDue: 5000, amountPaid: 0, currency: "usd", customerEmail: "casey@example.com", dueDate: T + 4 * DAY, created: T - 2 * DAY, dashboardUrl: DASHBOARD_LINKS.invoices },
+    { id: "in_sample_03", status: "draft", amountDue: 700, amountPaid: 0, currency: "usd", customerEmail: "sam@example.com", dueDate: null, created: T - H, dashboardUrl: DASHBOARD_LINKS.invoices },
   ],
   payouts: [
     { id: "po_sample_01", status: "paid", amount: 38400, currency: "usd", arrivalDate: T - 3 * DAY, created: T - 5 * DAY, dashboardUrl: DASHBOARD_LINKS.payouts },
@@ -157,6 +165,7 @@ export const SAMPLE_STRIPE_DATA = {
   ],
   refunds: [
     { id: "re_sample_01", status: "succeeded", amount: 5000, currency: "usd", created: T - 8 * DAY, reason: "requested_by_customer", dashboardUrl: DASHBOARD_LINKS.payments },
+    { id: "re_sample_02", status: "pending", amount: 700, currency: "usd", created: T - 2 * H, reason: "duplicate", dashboardUrl: DASHBOARD_LINKS.payments },
   ],
   events: [
     { id: "evt_sample_01", type: "checkout.session.completed", created: T - DAY, dashboardUrl: DASHBOARD_LINKS.events },
@@ -178,8 +187,16 @@ export const SAMPLE_STRIPE_DATA = {
       { kind: "entitlement", message: "casey@example.com is entitled in the database but past due in Stripe (sample).", link: DASHBOARD_LINKS.subscriptions },
     ],
   },
+  taxRates: [
+    { id: "txr_sample_01", displayName: "PA Sales Tax (sample)", percentage: 6, inclusive: false, active: true, jurisdiction: "PA", dashboardUrl: DASHBOARD_LINKS.products },
+  ],
+  shippingRates: [
+    { id: "shr_sample_01", displayName: "Standard Delivery (sample)", amount: 500, currency: "usd", active: true, deliveryEstimate: "3-5 business days", dashboardUrl: DASHBOARD_LINKS.products },
+  ],
   connection: {
     secretPresent: true, webhookSecretPresent: true, lastSyncAt: T, lastError: null,
+    manualPayouts: true,
+    billingPortal: { headline: "Manage your JobHunter07 membership (sample)", privacyPolicyUrl: "https://jobhunter07.com/privacy", termsUrl: "https://jobhunter07.com/terms" },
     dashboardLinks: DASHBOARD_LINKS,
   },
   hasMore: { sessions: false, payments: false, subscriptions: false, customers: false },
@@ -211,6 +228,7 @@ export const SAMPLE_STRIPE_EMPTY = {
   ],
   coupons: SAMPLE_STRIPE_DATA.coupons, promotionCodes: [],
   invoices: [], payouts: [], disputes: [], refunds: [],
+  taxRates: SAMPLE_STRIPE_DATA.taxRates, shippingRates: SAMPLE_STRIPE_DATA.shippingRates,
   events: [{ id: "evt_sample_07", type: "checkout.session.expired", created: T - 5 * DAY, dashboardUrl: DASHBOARD_LINKS.events }],
   webhooks: {
     endpoints: SAMPLE_STRIPE_DATA.webhooks.endpoints,
@@ -233,7 +251,7 @@ export const SAMPLE_STRIPE_NOT_CONNECTED = {
   stale: false, error: { code: "stripe_not_configured", message: "Stripe is not connected yet." },
   overview: null, sessions: [], payments: [], subscriptions: [], customers: [],
   products: [], paymentLinks: [], coupons: [], promotionCodes: [], invoices: [],
-  payouts: [], disputes: [], refunds: [], events: [],
+  payouts: [], disputes: [], refunds: [], events: [], taxRates: [], shippingRates: [],
   webhooks: { endpoints: [], d1: { processed: 0, failed: 0, lastAt: null, byType: {} } },
   reconciliation: { foundingMembers: 0, entitled: 0, alerts: [], mismatches: [] },
   connection: {
@@ -242,3 +260,590 @@ export const SAMPLE_STRIPE_NOT_CONNECTED = {
   },
   hasMore: {},
 };
+
+// ------------------------------------------------------------------
+// CRUD v2 — ops catalog (contract-crud.md ops table), write gates,
+// validation, change-preview, typed confirmation, simulated CRUD.
+// Tier: R1 low, R2 guarded, R3 money/state, R4 destructive/money.
+// Typed verb required for destructive ops and R3+ state ops; typed
+// amount additionally for money ops. Server re-verifies for R2+.
+// ------------------------------------------------------------------
+
+export const DEFAULT_WRITE_GATES = {
+  enabled: false, catalog: false, customers: false, billing: false,
+  payments: false, refunds: false, disputes: false, payouts: false,
+  webhooks: false, destructive: false,
+  maxRefundCents: null, maxPayoutCents: null, typedConfirmationAboveCents: 0,
+};
+// Storybook sample only: every gate on so CRUD can be reviewed.
+export const SAMPLE_WRITE_GATES_ON = {
+  enabled: true, catalog: true, customers: true, billing: true,
+  payments: true, refunds: true, disputes: true, payouts: true,
+  webhooks: true, destructive: true,
+  maxRefundCents: null, maxPayoutCents: null, typedConfirmationAboveCents: 0,
+};
+
+const F = (name, label, type, opts) => ({ name, label, type: type || "text", ...(opts || {}) });
+const nameF = (req) => F("name", "Name", "text", { required: !!req });
+const descF = F("description", "Description", "textarea");
+const metaF = F("metadata", "Metadata (key=value, one per line)", "textarea",
+  { help: "Optional. Never put secrets or card data in metadata." });
+const amountF = (label) => F("amount", label || "Amount (USD)", "money", { required: true });
+const activeF = F("active", "Active", "checkbox");
+const OP = (resource, op, label, tier, gate, opts) =>
+  ({ resource, op, label, tier, gate, fields: [], ...(opts || {}) });
+
+/** @type {Record<string, Array<any>>} */
+export const CRUD_OPS = {
+  products: [
+    OP("products", "create", "Create Product", 1, "catalog",
+      { fields: [nameF(true), descF, activeF, metaF] }),
+    OP("products", "update", "Edit Product", 1, "catalog",
+      { fields: [nameF(true), descF, activeF, metaF] }),
+    OP("products", "archive", "Archive Product", 2, "catalog",
+      { verb: "ARCHIVE", destructive: true,
+        note: "Archiving hides the product from new checkouts. Existing subscriptions keep billing." }),
+    OP("products", "reactivate", "Reactivate Product", 2, "catalog"),
+    OP("products", "delete", "Delete Product", 3, "catalog",
+      { verb: "DELETE", destructive: true,
+        note: "Stripe only deletes a product with no prices. If prices exist, archive instead." }),
+  ],
+  prices: [
+    OP("prices", "create", "Create Price", 1, "catalog", { fields: [
+      F("productId", "Product ID", "text", { required: true }),
+      amountF("Amount (USD)"),
+      F("interval", "Billing Interval", "select",
+        { options: ["one-time", "month", "year"], required: true }),
+      F("nickname", "Nickname", "text"), metaF] }),
+    OP("prices", "update", "Edit Price", 1, "catalog", { fields: [
+      F("nickname", "Nickname", "text"), activeF,
+      F("lookupKey", "Lookup Key", "text"), metaF],
+      note: "A price amount can never change in Stripe. Clone it to create a new price at a new amount." }),
+    OP("prices", "archive", "Archive Price", 2, "catalog",
+      { verb: "ARCHIVE", destructive: true }),
+    OP("prices", "reactivate", "Reactivate Price", 2, "catalog"),
+    OP("prices", "clone", "Clone Price (New Amount)", 1, "catalog", { fields: [
+      amountF("New Amount (USD)"), F("nickname", "Nickname", "text")],
+      note: "Creates a brand-new price. The old price stays for existing subscriptions." }),
+  ],
+  paymentLinks: [
+    OP("paymentLinks", "create", "Create Payment Link", 2, "catalog", { fields: [
+      F("priceId", "Price ID", "text", { required: true }),
+      F("quantity", "Quantity", "number", { required: true }),
+      F("allowPromotionCodes", "Allow Promotion Codes", "checkbox"), metaF] }),
+    OP("paymentLinks", "update", "Edit Payment Link", 2, "catalog",
+      { fields: [activeF, F("allowPromotionCodes", "Allow Promotion Codes", "checkbox"), metaF] }),
+    OP("paymentLinks", "deactivate", "Deactivate Payment Link", 2, "catalog",
+      { verb: "DEACTIVATE", destructive: true,
+        note: "The buy page stops accepting payments. Sessions already open can still finish." }),
+    OP("paymentLinks", "reactivate", "Reactivate Payment Link", 2, "catalog"),
+  ],
+  coupons: [
+    OP("coupons", "create", "Create Coupon", 2, "catalog", { fields: [
+      nameF(true),
+      F("percentOff", "Percent Off", "percent"),
+      F("amountOff", "Amount Off (USD)", "money"),
+      F("duration", "Duration", "select",
+        { options: ["once", "repeating", "forever"], required: true }),
+      F("maxRedemptions", "Max Redemptions", "number"), metaF],
+      note: "Set percent off or amount off, not both." }),
+    OP("coupons", "update", "Edit Coupon", 1, "catalog", { fields: [nameF(true), metaF],
+      note: "Only the name and metadata can change. Discount terms are fixed at creation." }),
+    OP("coupons", "delete", "Delete Coupon", 3, "catalog",
+      { verb: "DELETE", destructive: true,
+        note: "Deleting stops new redemptions. Discounts already applied keep running." }),
+  ],
+  promotionCodes: [
+    OP("promotionCodes", "create", "Create Promotion Code", 2, "catalog", { fields: [
+      F("code", "Code Customers Type", "text", { required: true }),
+      F("couponId", "Coupon ID", "text", { required: true }),
+      F("maxRedemptions", "Max Redemptions", "number"), activeF, metaF] }),
+    OP("promotionCodes", "update", "Edit Promotion Code", 2, "catalog",
+      { fields: [activeF, metaF] }),
+    OP("promotionCodes", "deactivate", "Deactivate Promotion Code", 2, "catalog",
+      { verb: "DEACTIVATE", destructive: true }),
+  ],
+  customers: [
+    OP("customers", "create", "Create Customer", 1, "customers", { fields: [
+      F("email", "Email", "email", { required: true }), nameF(false), descF, metaF] }),
+    OP("customers", "update", "Edit Customer", 1, "customers", { fields: [
+      F("email", "Email", "email", { required: true }), nameF(false), descF, metaF] }),
+    OP("customers", "detachPaymentMethod", "Detach Payment Method", 2, "customers",
+      { verb: "DETACH", destructive: true, fields: [
+        F("paymentMethodId", "Payment Method ID", "text", { required: true })],
+        note: "Only brand and last 4 are ever shown. Raw card data never enters Admin." }),
+    OP("customers", "delete", "Delete Customer", 4, "customers",
+      { verb: "DELETE", destructive: true,
+        note: "Permanent. Active subscriptions are canceled and payment methods detached by Stripe." }),
+  ],
+  subscriptions: [
+    OP("subscriptions", "create", "Create Subscription", 3, "billing",
+      { verb: "CREATE", fields: [
+        F("customerId", "Customer ID", "text", { required: true }),
+        F("priceId", "Price ID", "text", { required: true }),
+        F("quantity", "Quantity", "number", { required: true }),
+        F("trialDays", "Trial Days", "number"), metaF],
+        note: "Charges the customer's saved payment method. No raw card entry here." }),
+    OP("subscriptions", "update", "Edit Subscription", 3, "billing",
+      { verb: "SAVE", fields: [
+        F("priceId", "Price ID", "text"),
+        F("quantity", "Quantity", "number"),
+        F("trialDays", "Trial Days Left", "number"), metaF],
+        note: "Price or quantity changes can prorate the current period." }),
+    OP("subscriptions", "cancelAtPeriodEnd", "Cancel At Period End", 2, "billing",
+      { verb: "CANCEL", destructive: true,
+        note: "The customer keeps access until the period ends, then it stops. Undo with Resume." }),
+    OP("subscriptions", "cancelNow", "Cancel Now", 3, "billing",
+      { verb: "CANCEL", destructive: true,
+        note: "Ends access immediately. No automatic refund is issued." }),
+    OP("subscriptions", "resume", "Resume Subscription", 3, "billing", { verb: "RESUME" }),
+    OP("subscriptions", "pauseCollection", "Pause Collection", 2, "billing",
+      { verb: "PAUSE", note: "Invoices stop being collected; the subscription stays in place." }),
+    OP("subscriptions", "resumeCollection", "Resume Collection", 2, "billing"),
+  ],
+  invoices: [
+    OP("invoices", "createDraft", "Create Draft Invoice", 1, "billing", { fields: [
+      F("customerId", "Customer ID", "text", { required: true }),
+      F("description", "Description", "text"), metaF] }),
+    OP("invoices", "updateDraft", "Edit Draft Invoice", 1, "billing",
+      { fields: [F("description", "Description", "text"), metaF] }),
+    OP("invoices", "addItem", "Add Invoice Item", 1, "billing", { fields: [
+      amountF("Amount (USD)"), F("description", "Description", "text", { required: true })] }),
+    OP("invoices", "removeItem", "Remove Invoice Item", 1, "billing", { fields: [
+      F("itemId", "Invoice Item ID", "text", { required: true })] }),
+    OP("invoices", "finalize", "Finalize Invoice", 3, "billing", { verb: "FINALIZE",
+      note: "A finalized invoice can no longer be edited. It becomes open and payable." }),
+    OP("invoices", "pay", "Pay Invoice", 3, "billing", { verb: "PAY", money: true,
+      note: "Charges the customer's saved payment method for the amount due." }),
+    OP("invoices", "send", "Send Invoice", 2, "billing", { verb: "SEND",
+      note: "Emails the hosted invoice page to the customer. The URL is never stored here." }),
+    OP("invoices", "void", "Void Invoice", 3, "billing", { verb: "VOID", destructive: true,
+      note: "Voiding is permanent and cannot be undone." }),
+    OP("invoices", "markUncollectible", "Mark Uncollectible", 2, "billing",
+      { verb: "MARK", note: "Writes the invoice off as bad debt. It can still be paid later." }),
+    OP("invoices", "deleteDraft", "Delete Draft Invoice", 3, "billing",
+      { verb: "DELETE", destructive: true, note: "Only draft invoices can be deleted." }),
+  ],
+  checkoutSessions: [
+    OP("checkoutSessions", "create", "Create Checkout Session", 2, "payments",
+      { verb: "CREATE", fields: [
+        F("priceId", "Price ID", "text", { required: true }),
+        F("customerEmail", "Customer Email", "email"),
+        F("mode", "Mode", "select", { options: ["subscription", "payment"], required: true })],
+        note: "The checkout URL is shown once and never stored or audited." }),
+    OP("checkoutSessions", "expire", "Expire Session", 2, "payments",
+      { verb: "EXPIRE", destructive: true,
+        note: "An open session stops accepting payment immediately." }),
+  ],
+  paymentIntents: [
+    OP("paymentIntents", "create", "Create Payment Intent", 1, "payments", { fields: [
+      amountF("Amount (USD)"), F("customerId", "Customer ID", "text"), descF, metaF],
+      note: "Created unconfirmed by default. The client secret is never shown or stored here." }),
+    OP("paymentIntents", "updateMetadata", "Edit Payment Metadata", 1, "payments",
+      { fields: [descF, metaF] }),
+    OP("paymentIntents", "capture", "Capture Payment", 3, "payments",
+      { verb: "CAPTURE", money: true, note: "Collects an authorized payment in full." }),
+    OP("paymentIntents", "cancel", "Cancel Payment Intent", 2, "payments",
+      { verb: "CANCEL", destructive: true }),
+    OP("paymentIntents", "confirm", "Confirm With Saved Method", 3, "payments",
+      { verb: "CONFIRM", money: true, fields: [
+        F("paymentMethodId", "Saved Payment Method ID", "text", { required: true })],
+        note: "Only an already-attached payment method. Raw card entry never happens in Admin." }),
+  ],
+  charges: [
+    OP("charges", "update", "Edit Charge", 1, "payments", { fields: [
+      descF, F("receiptEmail", "Receipt Email", "email"), metaF] }),
+    OP("charges", "capture", "Capture Charge", 3, "payments",
+      { verb: "CAPTURE", money: true }),
+  ],
+  refunds: [
+    OP("refunds", "create", "Create Refund", 3, "refunds",
+      { verb: "REFUND", money: true, fields: [
+        amountF("Refund Amount (USD)"),
+        F("reason", "Reason", "select",
+          { options: ["requested_by_customer", "duplicate", "fraudulent"] }),
+        metaF],
+        note: "Full or partial. Money returns to the original payment method." }),
+    OP("refunds", "updateMetadata", "Edit Refund Metadata", 1, "refunds", { fields: [metaF] }),
+    OP("refunds", "cancelPending", "Cancel Pending Refund", 2, "refunds",
+      { verb: "CANCEL", destructive: true,
+        note: "Only a refund still pending can be canceled." }),
+  ],
+  disputes: [
+    OP("disputes", "saveEvidence", "Save Evidence Draft", 2, "disputes", { fields: [
+      F("evidence", "Evidence Notes", "textarea", { required: true })],
+      note: "Saved as a draft. Nothing is sent to the bank until you submit." }),
+    OP("disputes", "submitEvidence", "Submit Evidence", 3, "disputes",
+      { verb: "SUBMIT", fields: [
+        F("evidence", "Evidence Notes", "textarea", { required: true })],
+        note: "Submission is final. The bank decides; the amount stays held meanwhile." }),
+    OP("disputes", "close", "Accept Dispute", 4, "disputes",
+      { verb: "ACCEPT", destructive: true, money: true,
+        note: "Accepting concedes the chargeback. The amount plus the dispute fee is lost." }),
+    OP("disputes", "updateMetadata", "Edit Dispute Metadata", 1, "disputes",
+      { fields: [metaF] }),
+  ],
+  payouts: [
+    OP("payouts", "create", "Create Payout", 4, "payouts",
+      { verb: "PAYOUT", money: true, fields: [amountF("Payout Amount (USD)"), metaF],
+        note: "Manual-payout accounts only. On automatic payouts Stripe pays the bank on its own schedule and this stays disabled." }),
+    OP("payouts", "cancelPending", "Cancel Pending Payout", 3, "payouts",
+      { verb: "CANCEL", destructive: true,
+        note: "Only a payout that has not left Stripe can be canceled." }),
+    OP("payouts", "updateMetadata", "Edit Payout Metadata", 1, "payouts", { fields: [metaF] }),
+  ],
+  webhookEndpoints: [
+    OP("webhookEndpoints", "create", "Create Webhook Endpoint", 4, "webhooks",
+      { verb: "CREATE", fields: [
+        F("url", "Endpoint URL", "url", { required: true }),
+        F("enabledEvents", "Enabled Events (comma separated)", "textarea", { required: true })],
+        note: "The signing secret is shown exactly once and never stored." }),
+    OP("webhookEndpoints", "update", "Edit Webhook Endpoint", 3, "webhooks",
+      { verb: "SAVE", fields: [
+        F("url", "Endpoint URL", "url", { required: true }),
+        F("enabledEvents", "Enabled Events (comma separated)", "textarea", { required: true })] }),
+    OP("webhookEndpoints", "disable", "Disable Webhook Endpoint", 3, "webhooks",
+      { verb: "DISABLE", destructive: true,
+        note: "Stripe stops sending events here. Missed events are not replayed automatically." }),
+    OP("webhookEndpoints", "enable", "Enable Webhook Endpoint", 3, "webhooks", { verb: "ENABLE" }),
+    OP("webhookEndpoints", "delete", "Delete Webhook Endpoint", 4, "webhooks",
+      { verb: "DELETE", destructive: true }),
+  ],
+  taxRates: [
+    OP("taxRates", "create", "Create Tax Rate", 1, "catalog", { fields: [
+      F("displayName", "Display Name", "text", { required: true }),
+      F("percentage", "Percentage", "percent", { required: true }),
+      F("jurisdiction", "Jurisdiction", "text"),
+      F("inclusive", "Tax Inclusive", "checkbox"), activeF, metaF] }),
+    OP("taxRates", "update", "Edit Tax Rate", 1, "catalog",
+      { fields: [activeF, metaF],
+        note: "Percentage and name are fixed at creation; archive and recreate to change them." }),
+    OP("taxRates", "archive", "Archive Tax Rate", 2, "catalog",
+      { verb: "ARCHIVE", destructive: true }),
+  ],
+  shippingRates: [
+    OP("shippingRates", "create", "Create Shipping Rate", 1, "catalog", { fields: [
+      F("displayName", "Display Name", "text", { required: true }),
+      amountF("Amount (USD)"),
+      F("deliveryEstimate", "Delivery Estimate", "text"), activeF, metaF] }),
+    OP("shippingRates", "update", "Edit Shipping Rate", 1, "catalog",
+      { fields: [activeF, metaF],
+        note: "Amount is fixed at creation; archive and recreate to change it." }),
+    OP("shippingRates", "archive", "Archive Shipping Rate", 2, "catalog",
+      { verb: "ARCHIVE", destructive: true }),
+  ],
+  billingPortal: [
+    OP("billingPortal", "update", "Edit Billing Portal", 2, "billing",
+      { verb: "SAVE", fields: [
+        F("headline", "Headline", "text"),
+        F("privacyPolicyUrl", "Privacy Policy URL", "url"),
+        F("termsUrl", "Terms URL", "url")],
+        note: "What customers see when they manage their own membership." }),
+  ],
+};
+
+export const opsFor = (resource) => CRUD_OPS[resource] || [];
+export const findOp = (resource, op) =>
+  opsFor(resource).find((o) => o.op === op) || null;
+
+// Honest copy where the Stripe API cannot do the thing. Shown in UI.
+/** @type {Record<string, string>} */
+export const API_NO_DELETE = {
+  prices: "Prices cannot be deleted in Stripe. Archive a price to stop new sales, or clone it at a new amount.",
+  paymentLinks: "Payment links cannot be deleted in Stripe. Deactivate a link to stop its buy page.",
+  promotionCodes: "Promotion codes cannot be deleted in Stripe. Deactivate a code to stop redemptions.",
+  charges: "Charges cannot be created directly — that API is deprecated. Create a payment intent instead.",
+  disputes: "Disputes cannot be created here; they arrive from the customer's bank. Respond with evidence, or accept.",
+  payouts: "Payouts cannot be reversed outside Connect. Cancel a pending payout before it leaves Stripe instead.",
+  overview: "Overview and balance are read-only by nature. Money moves through the other subsections.",
+  events: "Events are read-only by nature: they are Stripe's record of what already happened.",
+  reconciliation: "Reconciliation alerts are read-only here. Refresh to re-sync; founding-member link and unlink are a documented follow-up.",
+};
+
+const GATE_LABEL = {
+  catalog: "Catalog", customers: "Customers", billing: "Billing",
+  payments: "Payments", refunds: "Refunds", disputes: "Disputes",
+  payouts: "Payouts", webhooks: "Webhooks",
+};
+
+export function gateAllows(writeGates, opDef, params) {
+  if (!opDef) return { allowed: false, reason: "Unknown action." };
+  const g = { ...DEFAULT_WRITE_GATES, ...(writeGates || {}) };
+  if (!g.enabled) return { allowed: false,
+    reason: "Writes are off in settings (stripe.admin.writes.enabled). Turn the gate on to allow changes." };
+  if (opDef.gate && g[opDef.gate] === false) return { allowed: false,
+    reason: (GATE_LABEL[opDef.gate] || opDef.gate)
+      + " writes are off in settings (stripe.admin.writes." + opDef.gate + ")." };
+  if (opDef.destructive && g.destructive === false) return { allowed: false,
+    reason: "Destructive writes are off in settings (stripe.admin.writes.destructive)." };
+  const cents = params && (params.amountCents != null ? params.amountCents
+    : params.amount != null ? Math.round(Number(params.amount) * 100) : null);
+  if (opDef.resource === "refunds" && g.maxRefundCents != null
+    && cents != null && cents > g.maxRefundCents) return { allowed: false,
+    reason: "Amount is above the settings refund cap of "
+      + formatMoney(g.maxRefundCents, "usd") + "." };
+  if (opDef.resource === "payouts" && opDef.op === "create"
+    && g.maxPayoutCents != null && cents != null && cents > g.maxPayoutCents)
+    return { allowed: false, reason: "Amount is above the settings payout cap of "
+      + formatMoney(g.maxPayoutCents, "usd") + "." };
+  return { allowed: true, reason: null };
+}
+
+export function validateCrudForm(opDef, values) {
+  const errors = {};
+  const v = values || {};
+  for (const f of (opDef && opDef.fields) || []) {
+    const raw = v[f.name];
+    const empty = raw === undefined || raw === null || String(raw).trim() === "";
+    if (f.required && f.type !== "checkbox" && empty) {
+      errors[f.name] = f.label + " is required."; continue;
+    }
+    if (empty) continue;
+    if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(raw).trim()))
+      errors[f.name] = "Enter a valid email address.";
+    if (f.type === "url" && !/^https:\/\//.test(String(raw).trim()))
+      errors[f.name] = "Enter an https:// URL.";
+    if (f.type === "money" && !(Number(raw) > 0))
+      errors[f.name] = "Enter an amount above $0.00.";
+    if (f.type === "percent" && !(Number(raw) > 0 && Number(raw) <= 100))
+      errors[f.name] = "Enter a percent between 0 and 100.";
+    if (f.type === "number" && !(Number(raw) >= 0))
+      errors[f.name] = "Enter a number, 0 or more.";
+  }
+  if (opDef && opDef.resource === "coupons" && opDef.op === "create") {
+    const pct = String(v.percentOff || "").trim();
+    const amt = String(v.amountOff || "").trim();
+    if (!pct && !amt) errors.percentOff = "Set percent off or amount off.";
+    if (pct && amt) errors.amountOff = "Set percent off or amount off, not both.";
+  }
+  return errors;
+}
+
+// Form defaults from a row (money cents -> dollars string).
+export function defaultValues(opDef, row) {
+  const out = {};
+  for (const f of (opDef && opDef.fields) || []) {
+    const raw = row ? row[f.from || f.name] : undefined;
+    if (f.type === "checkbox") out[f.name] = raw === undefined ? true : !!raw;
+    else if (f.type === "money") out[f.name] = raw == null ? "" : (Number(raw) / 100).toFixed(2);
+    else if (f.type === "select") out[f.name] = raw == null
+      ? (f.options && f.options[0]) || "" : String(raw);
+    else out[f.name] = raw == null ? "" : String(raw);
+  }
+  return out;
+}
+
+// Intent params: money fields become integer cents, numbers numeric.
+export function paramsFromValues(opDef, values) {
+  const params = {};
+  for (const f of (opDef && opDef.fields) || []) {
+    const raw = (values || {})[f.name];
+    if (raw === undefined || raw === null || String(raw).trim() === "") continue;
+    if (f.type === "money") params[f.name + "Cents"] = Math.round(Number(raw) * 100);
+    else if (f.type === "number" || f.type === "percent") params[f.name] = Number(raw);
+    else if (f.type === "checkbox") params[f.name] = !!raw;
+    else params[f.name] = String(raw).trim();
+  }
+  return params;
+}
+
+const previewValue = (f, raw) => {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return "—";
+  if (f.type === "money") return formatMoney(Math.round(Number(raw) * 100), "usd");
+  if (f.type === "checkbox") return raw ? "Yes" : "No";
+  if (f.type === "percent") return String(raw) + "%";
+  return String(raw);
+};
+
+export function changePreview(opDef, before, after) {
+  return ((opDef && opDef.fields) || []).map((f) => {
+    const b = previewValue(f, before ? before[f.name] : undefined);
+    const a = previewValue(f, after ? after[f.name] : undefined);
+    return { field: f.name, label: f.label, before: b, after: a, changed: b !== a };
+  });
+}
+
+export function confirmationMatches(opDef, typed, amountCents) {
+  if (!opDef) return false;
+  const t = typed || {};
+  if (opDef.verb && String(t.verb || "") !== opDef.verb) return false;
+  if (opDef.money) {
+    if (t.amount === undefined || String(t.amount).trim() === "") return false;
+    if (amountCents != null
+      && Math.round(Number(t.amount) * 100) !== Math.round(amountCents)) return false;
+  }
+  return true;
+}
+
+// Simulated CRUD for Storybook/preview sample data. Pure: input data
+// is never mutated. Once-only values (webhook secret, checkout URL)
+// are returned in result.once and never written into data.
+const COLLECTION = {
+  products: "products", paymentLinks: "paymentLinks", coupons: "coupons",
+  promotionCodes: "promotionCodes", customers: "customers",
+  subscriptions: "subscriptions", invoices: "invoices",
+  checkoutSessions: "sessions", paymentIntents: "payments",
+  charges: "payments", refunds: "refunds", disputes: "disputes",
+  payouts: "payouts", taxRates: "taxRates", shippingRates: "shippingRates",
+};
+const ID_PREFIX = {
+  products: "prod", prices: "price", paymentLinks: "plink", coupons: "coupon",
+  promotionCodes: "promo", customers: "cus", subscriptions: "sub",
+  invoices: "in", checkoutSessions: "cs", paymentIntents: "pi",
+  refunds: "re", disputes: "dp", payouts: "po", webhookEndpoints: "we",
+  taxRates: "txr", shippingRates: "shr",
+};
+const LINK_FOR = {
+  products: "products", prices: "products", paymentLinks: "paymentLinks",
+  coupons: "coupons", promotionCodes: "coupons", customers: "customers",
+  subscriptions: "subscriptions", invoices: "invoices",
+  checkoutSessions: "payments", paymentIntents: "payments",
+  charges: "payments", refunds: "payments", disputes: "disputes",
+  payouts: "payouts", webhookEndpoints: "webhooks", taxRates: "products",
+  shippingRates: "products", billingPortal: "home",
+};
+
+export function applySimulatedCrud(data, intent) {
+  const d = JSON.parse(JSON.stringify(data || {}));
+  const { resource, op, id } = intent || {};
+  const params = { ...((intent && intent.params) || {}) };
+  const opDef = findOp(resource, op);
+  const label = opDef ? opDef.label : "Change";
+  const cents = params.amountCents != null ? params.amountCents
+    : params.amount != null ? Math.round(Number(params.amount) * 100) : null;
+  if (cents != null) params.amount = cents;
+  delete params.amountCents; delete params.amountOffCents;
+  if (params.amountOff == null && intent && intent.params
+    && intent.params.amountOffCents != null)
+    params.amountOff = intent.params.amountOffCents;
+  const dashboardUrl = DASHBOARD_LINKS[LINK_FOR[resource] || "home"];
+  const done = (message, extra) => ({
+    data: d,
+    result: { ok: true, simulated: true, message, dashboardUrl, ...(extra || {}) },
+  });
+
+  if (resource === "billingPortal") {
+    d.connection = d.connection || {};
+    d.connection.billingPortal = { ...(d.connection.billingPortal || {}), ...params };
+    return done("Billing portal updated (simulated).");
+  }
+  if (resource === "webhookEndpoints") {
+    d.webhooks = d.webhooks || { endpoints: [], d1: {} };
+    const rows = d.webhooks.endpoints || (d.webhooks.endpoints = []);
+    if (op === "create") {
+      const row = { id: "we_sample_new" + (rows.length + 1), url: params.url,
+        status: "enabled",
+        enabledEvents: String(params.enabledEvents || "").split(",").map((s) => s.trim()).filter(Boolean) };
+      rows.unshift(row);
+      return done("Webhook endpoint created (simulated).", { id: row.id,
+        once: { label: "Signing Secret — Shown Once, Never Stored",
+          value: "whsec_sample_once_only_not_a_real_secret" } });
+    }
+    const row = rows.find((r) => r.id === id);
+    if (op === "delete") d.webhooks.endpoints = rows.filter((r) => r.id !== id);
+    else if (row && op === "disable") row.status = "disabled";
+    else if (row && op === "enable") row.status = "enabled";
+    else if (row) Object.assign(row, params,
+      { enabledEvents: String(params.enabledEvents || "").split(",").map((s) => s.trim()).filter(Boolean) });
+    return done(label + " done (simulated).", { id });
+  }
+  if (resource === "prices") {
+    const products = d.products || [];
+    if (op === "create" || op === "clone") {
+      const host = products.find((p) => p.id === params.productId)
+        || products.find((p) => (p.prices || []).some((x) => x.id === id))
+        || products[0];
+      const price = { id: "price_sample_new" + ((host && host.prices.length) + 1 || 1),
+        amount: cents, currency: "usd",
+        interval: params.interval === "one-time" ? null : params.interval || null,
+        nickname: params.nickname || null, active: true };
+      if (host) host.prices = [price, ...(host.prices || [])];
+      return done("Price created (simulated).", { id: price.id });
+    }
+    for (const p of products) for (const x of p.prices || []) {
+      if (x.id !== id) continue;
+      if (op === "archive") x.active = false;
+      else if (op === "reactivate") x.active = true;
+      else Object.assign(x, params);
+    }
+    return done(label + " done (simulated).", { id });
+  }
+
+  const key = COLLECTION[resource];
+  if (!key) return done(label + " done (simulated).", { id });
+  const rows = d[key] || (d[key] = []);
+  const row = rows.find((r) => r.id === id);
+
+  if (op === "create" || op === "createDraft") {
+    const newId = (ID_PREFIX[resource] || "obj") + "_sample_new" + (rows.length + 1);
+    const base = { id: newId, created: d.fetchedAt || null, currency: "usd",
+      dashboardUrl, ...params };
+    if (resource === "products") Object.assign(base, { prices: [], active: params.active !== false });
+    if (resource === "customers") Object.assign(base,
+      { subscriptions: 0, totalSpent: 0, delinquent: false, paymentMethods: [] });
+    if (resource === "subscriptions") Object.assign(base, { status: "active",
+      customerEmail: params.customerId || null, productName: params.priceId || null,
+      priceAmount: null, interval: "month", cancelAtPeriodEnd: false });
+    if (resource === "invoices") Object.assign(base, { status: "draft",
+      amountDue: cents || 0, amountPaid: 0, customerEmail: params.customerId || null });
+    if (resource === "checkoutSessions") Object.assign(base, { status: "open",
+      paymentStatus: "unpaid", mode: params.mode || "subscription",
+      amountTotal: null, customerEmail: params.customerEmail || null,
+      productName: params.priceId || null, expiresAt: (d.fetchedAt || 0) + 86400 });
+    if (resource === "paymentIntents") Object.assign(base, { status: "requires_payment_method",
+      amount: cents, refunded: false, customerEmail: params.customerId || null });
+    if (resource === "refunds") Object.assign(base, { status: "pending", amount: cents });
+    if (resource === "payouts") Object.assign(base, { status: "pending", amount: cents,
+      arrivalDate: (d.fetchedAt || 0) + 2 * 86400 });
+    if (resource === "coupons") Object.assign(base, { valid: true, timesRedeemed: 0,
+      percentOff: params.percentOff != null ? params.percentOff : null,
+      amountOff: params.amountOff != null ? params.amountOff : null });
+    if (resource === "promotionCodes") Object.assign(base, { active: params.active !== false,
+      timesRedeemed: 0, couponName: params.couponId || null });
+    if (resource === "paymentLinks") Object.assign(base, { active: true,
+      productName: params.priceId || null, amount: null, url: null,
+      sessionsOpened: 0, sessionsComplete: 0, sessionsPaid: 0, conversionPct: 0, revenue: 0 });
+    if (resource === "taxRates" || resource === "shippingRates")
+      Object.assign(base, { active: params.active !== false });
+    rows.unshift(base);
+    if (resource === "checkoutSessions") return done(
+      "Checkout session created (simulated).", { id: newId,
+        once: { label: "Checkout URL — Shown Once, Never Stored",
+          value: "https://checkout.stripe.com/sample-session-url" } });
+    return done(label.replace(/^Create /, "") + " created (simulated).", { id: newId });
+  }
+
+  if (!row && op !== "delete" && op !== "deleteDraft")
+    return done(label + " done (simulated).", { id });
+  const remove = () => { d[key] = rows.filter((r) => r.id !== id); };
+  switch (op) {
+    case "delete": case "deleteDraft": remove(); break;
+    case "archive": case "deactivate": row.active = false; break;
+    case "reactivate": row.active = true; if (row.status === "canceled") row.status = "active"; break;
+    case "detachPaymentMethod":
+      row.paymentMethods = (row.paymentMethods || [])
+        .filter((m) => m.id !== params.paymentMethodId); break;
+    case "cancelAtPeriodEnd": row.cancelAtPeriodEnd = true; break;
+    case "cancelNow": row.status = "canceled"; row.cancelAtPeriodEnd = false; break;
+    case "resume": row.cancelAtPeriodEnd = false; row.status = "active"; break;
+    case "pauseCollection": row.collectionPaused = true; break;
+    case "resumeCollection": row.collectionPaused = false; break;
+    case "addItem": row.amountDue = (row.amountDue || 0) + (cents || 0); break;
+    case "removeItem": row.amountDue = Math.max(0, (row.amountDue || 0) - (cents || 0)); break;
+    case "finalize": row.status = "open"; break;
+    case "pay": row.status = "paid"; row.amountPaid = row.amountDue; break;
+    case "send": if (row.status === "draft") row.status = "open"; break;
+    case "void": row.status = "void"; break;
+    case "markUncollectible": row.status = "uncollectible"; break;
+    case "expire": row.status = "expired"; break;
+    case "capture": row.status = "succeeded"; break;
+    case "confirm": row.status = "succeeded"; break;
+    case "cancel": row.status = "canceled"; break;
+    case "cancelPending": row.status = "canceled"; break;
+    case "saveEvidence": row.evidenceSaved = true; break;
+    case "submitEvidence": row.status = "under_review"; break;
+    case "close": row.status = "lost"; break;
+    default: Object.assign(row, params);
+  }
+  return done(label + " done (simulated).", { id });
+}

@@ -3,20 +3,22 @@ import React from 'react';
 import StripeSection from '../../components/stripe/StripeSection.jsx';
 import {
   SAMPLE_STRIPE_DATA, SAMPLE_STRIPE_EMPTY, SAMPLE_STRIPE_NOT_CONNECTED,
+  SAMPLE_WRITE_GATES_ON, DEFAULT_WRITE_GATES,
 } from '../../components/stripe/stripeSection.js';
 import { device } from '../blog-v2/viewports';
 
-// Admin > Stripe (Brian, Dec 30 2026). Read-only Stripe section mock:
-// 13 subsections, one at a time, sample data only (example.com),
-// honest zero state shaped like the real Dec 30 numbers. Nothing
-// here writes to Stripe; actions are refresh, filter, copy ID,
-// CSV export and direct Dashboard links.
+// Admin > Stripe (Brian, Dec 30 2026). CRUD v2: 14 subsections,
+// one at a time, sample data only (example.com), simulated
+// local-state CRUD (simulate) — nothing here writes to live Stripe.
+// Write gates default OFF in production settings; CRUD stories pass
+// SAMPLE_WRITE_GATES_ON so every form/preview/confirm can be
+// reviewed, and WriteGatesOff shows the honest default state.
 const meta = {
   title: 'Admin/Stripe',
   parameters: {
     layout: 'fullscreen',
     docs: { description: { component:
-      'Read-only Admin > Stripe section. Pick a subsection tab; sample data only — production shows API numbers, an em dash, or not-connected, never samples.' } },
+      'Admin > Stripe section with gated CRUD. Pick a subsection tab; sample data with simulated writes only — production shows API numbers, an em dash, or not-connected, never samples, and writes stay off until settings gates flip.' } },
   },
 } satisfies Meta;
 export default meta;
@@ -27,9 +29,10 @@ const shell = (props: React.ComponentProps<typeof StripeSection>) => (
   <div style={{ maxWidth: 1280, margin: '0 auto' }}>
     <h1 style={{ fontFamily: 'Georgia, serif', margin: '0 0 6px' }}>Stripe</h1>
     <p style={{ margin: '0 0 18px' }}>
-      Money in, money out, and whether our records agree with Stripe. Read-only; sample data in Storybook.
+      Money in, money out, and whether our records agree with Stripe. Sample data with simulated CRUD in Storybook.
     </p>
-    <StripeSection onRefresh={() => {}} settings={SETTINGS} {...props} />
+    <StripeSection onRefresh={() => {}} settings={SETTINGS}
+      writeGates={SAMPLE_WRITE_GATES_ON} simulate {...props} />
   </div>
 );
 const dark = (value: string) => ({
@@ -59,11 +62,11 @@ export const DesktopDark: Story = { name: 'Overview — Desktop Dark', ...dark('
 export const PhoneDark: Story = { name: 'Overview — Phone Dark', ...dark('phone390'), render: () => at('overview') };
 export const EmptyHonestZero: Story = {
   name: 'Empty — Honest Zero', ...device('desktop1440'),
-  render: () => shell({ data: SAMPLE_STRIPE_EMPTY, state: 'empty' }),
+  render: () => shell({ data: SAMPLE_STRIPE_EMPTY, state: 'empty', writeGates: DEFAULT_WRITE_GATES, simulate: false }),
 };
 export const NotConnected: Story = {
   name: 'Not Connected', ...device('desktop1440'),
-  render: () => shell({ data: SAMPLE_STRIPE_NOT_CONNECTED, state: 'not-connected', initialSection: 'connection' }),
+  render: () => shell({ data: SAMPLE_STRIPE_NOT_CONNECTED, state: 'not-connected', initialSection: 'connection', writeGates: DEFAULT_WRITE_GATES, simulate: false }),
 };
 export const Loading: Story = { ...device('desktop1440'), render: () => shell({ data: null, state: 'loading' }) };
 export const ErrorWithRetry: Story = {
@@ -78,4 +81,132 @@ export const FirstSale: Story = { name: 'First Sale Done', ...device('desktop144
 export const PastDueAndDispute: Story = {
   name: 'Past Due And Dispute', ...device('desktop1440'),
   render: () => at('subscriptions'),
+};
+
+/* ---- CRUD v2 stories: simulated local-state writes, gates on ---- */
+const row = (rows: Array<Record<string, unknown>>, id: string) =>
+  rows.find((r) => r.id === id);
+const crud = (
+  initialSection: React.ComponentProps<typeof StripeSection>['initialSection'],
+  initialCrud: React.ComponentProps<typeof StripeSection>['initialCrud'],
+  extra: Partial<React.ComponentProps<typeof StripeSection>> = {},
+) => shell({ data: SAMPLE_STRIPE_DATA, initialSection, initialCrud, ...extra });
+
+export const ProductsCrudDesktop: Story = {
+  name: 'Products CRUD — Desktop', ...device('desktop1440'), render: () => at('products'),
+};
+export const CreateProductForm: Story = {
+  name: 'Create Product — Form', ...device('desktop1440'),
+  render: () => crud('products', { resource: 'products', op: 'create',
+    values: { name: 'Founding Member — Cohort 2 (sample)', active: true } }),
+};
+export const EditCustomerPreview: Story = {
+  name: 'Edit Customer — Change Preview', ...device('desktop1440'),
+  render: () => crud('customers', { resource: 'customers', op: 'update',
+    row: row(SAMPLE_STRIPE_DATA.customers, 'cus_sample_01'), step: 'preview',
+    values: { name: 'Jane Example-Updated', email: 'jane@example.com',
+      description: 'Founding Member (sample)' } }),
+};
+export const DeleteCustomerTypedConfirm: Story = {
+  name: 'Delete Customer — Typed Confirm', ...device('desktop1440'),
+  render: () => crud('customers', { resource: 'customers', op: 'delete',
+    row: row(SAMPLE_STRIPE_DATA.customers, 'cus_sample_03'), step: 'confirm',
+    typed: { verb: 'DEL' } }),
+};
+export const RefundTypedAmount: Story = {
+  name: 'Refund — Typed Verb And Amount', ...device('desktop1440'),
+  render: () => crud('payments', { resource: 'refunds', op: 'create',
+    row: row(SAMPLE_STRIPE_DATA.payments, 'pi_sample_01'), step: 'confirm',
+    values: { amount: '50.00', reason: 'requested_by_customer' },
+    typed: { verb: 'REFUND', amount: '50.00' } }),
+};
+export const WriteGatesOff: Story = {
+  name: 'Write Gates Off — Honest Default', ...device('desktop1440'),
+  render: () => shell({ data: SAMPLE_STRIPE_DATA, initialSection: 'products',
+    writeGates: DEFAULT_WRITE_GATES, simulate: false }),
+};
+export const CrudSuccess: Story = {
+  name: 'CRUD Success', ...device('desktop1440'),
+  render: () => crud('products', { resource: 'products', op: 'create', step: 'success',
+    result: { message: 'Product created (simulated).',
+      dashboardUrl: 'https://dashboard.stripe.com/products' } }),
+};
+export const CrudError: Story = {
+  name: 'CRUD Error — Rate Limited', ...device('desktop1440'),
+  render: () => crud('payments', { resource: 'refunds', op: 'create',
+    row: row(SAMPLE_STRIPE_DATA.payments, 'pi_sample_01'), step: 'error',
+    values: { amount: '50.00', reason: 'requested_by_customer' },
+    error: { code: 'rate_limited',
+      message: 'Stripe rate-limited the request (sample). Nothing was changed and nothing was auto-retried with a new key.' } }),
+};
+export const WebhookSecretOnce: Story = {
+  name: 'Webhook Secret — Shown Once', ...device('desktop1440'),
+  render: () => crud('events', { resource: 'webhookEndpoints', op: 'create', step: 'success',
+    result: { message: 'Webhook endpoint created (simulated).',
+      dashboardUrl: 'https://dashboard.stripe.com/webhooks',
+      once: { label: 'Signing Secret — Shown Once, Never Stored',
+        value: 'whsec_sample_once_only_not_a_real_secret' } } }),
+};
+export const CheckoutUrlOnce: Story = {
+  name: 'Checkout URL — Shown Once', ...device('desktop1440'),
+  render: () => crud('sessions', { resource: 'checkoutSessions', op: 'create', step: 'success',
+    result: { message: 'Checkout session created (simulated).',
+      dashboardUrl: 'https://dashboard.stripe.com/payments',
+      once: { label: 'Checkout URL — Shown Once, Never Stored',
+        value: 'https://checkout.stripe.com/sample-session-url' } } }),
+};
+export const CouponsCrud: Story = {
+  name: 'Coupons CRUD — Desktop', ...device('desktop1440'), render: () => at('coupons'),
+};
+export const CreateCouponForm: Story = {
+  name: 'Create Coupon — Form', ...device('ipad1180'),
+  render: () => crud('coupons', { resource: 'coupons', op: 'create',
+    values: { name: 'Founding launch 10% (sample)', percentOff: '10', duration: 'once' } }),
+};
+export const SubscriptionsCrudIPad: Story = {
+  name: 'Subscriptions CRUD — iPad', ...device('ipad1180'), render: () => at('subscriptions'),
+};
+export const CancelSubscriptionConfirm: Story = {
+  name: 'Cancel Subscription — Typed Confirm', ...device('ipad1180'),
+  render: () => crud('subscriptions', { resource: 'subscriptions', op: 'cancelNow',
+    row: row(SAMPLE_STRIPE_DATA.subscriptions, 'sub_sample_03'), step: 'confirm',
+    typed: { verb: 'CANCEL' } }),
+};
+export const InvoicesCrudPhone: Story = {
+  name: 'Invoices CRUD — Phone', ...device('phone390'), render: () => at('invoices'),
+};
+export const PayInvoiceConfirmPhone: Story = {
+  name: 'Pay Invoice — Phone Confirm', ...device('phone390'),
+  render: () => crud('invoices', { resource: 'invoices', op: 'pay',
+    row: row(SAMPLE_STRIPE_DATA.invoices, 'in_sample_02'), step: 'confirm',
+    typed: { verb: 'PAY', amount: '' } }),
+};
+export const TaxAndShippingRates: Story = {
+  name: 'Tax & Shipping Rates', ...device('desktop1440'), render: () => at('tax'),
+};
+export const TaxShippingDark: Story = {
+  name: 'Tax & Shipping — Desktop Dark', ...dark('desktop1440'), render: () => at('tax'),
+};
+export const PayoutsCrud: Story = {
+  name: 'Payouts CRUD — Desktop', ...device('desktop1440'), render: () => at('payouts'),
+};
+export const CreatePayoutConfirm: Story = {
+  name: 'Create Payout — Typed Amount', ...device('desktop1440'),
+  render: () => crud('payouts', { resource: 'payouts', op: 'create', step: 'confirm',
+    values: { amount: '128.25' }, typed: { verb: 'PAYOUT', amount: '128.25' } }),
+};
+export const DisputeEvidenceForm: Story = {
+  name: 'Dispute Evidence — Form', ...device('desktop1440'),
+  render: () => crud('disputes', { resource: 'disputes', op: 'submitEvidence',
+    row: row(SAMPLE_STRIPE_DATA.disputes, 'dp_sample_01'),
+    values: { evidence: 'Customer signed up Dec 9 and used the service (sample).' } }),
+};
+export const CustomersCrudPhoneDark: Story = {
+  name: 'Customers CRUD — Phone Dark', ...dark('phone390'), render: () => at('customers'),
+};
+export const ConnectionGates: Story = {
+  name: 'Connection — Write Gates', ...device('desktop1440'), render: () => at('connection'),
+};
+export const EventsWebhooksCrud: Story = {
+  name: 'Events & Webhooks CRUD', ...device('desktop1440'), render: () => at('events'),
 };
