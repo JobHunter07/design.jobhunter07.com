@@ -66,13 +66,13 @@ function RefundPolicy({ dark = false }: { dark?: boolean }) {
       </main>
       <footer>
         <div className="wrap">
-          <a href="/">Home</a>
+          <a href="https://jobhunter07.com/">Home</a>
           <a href="https://hunt.jobhunter07.com">Hunt</a>
           <a href="https://bounty.jobhunter07.com">Bounty</a>
           <a href="https://support.jobhunter07.com/">Support</a>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms</a>
-          <a href="/refund">Refund Policy</a>
+          <a href="https://jobhunter07.com/privacy">Privacy Policy</a>
+          <a href="https://jobhunter07.com/terms">Terms</a>
+          <a href="https://jobhunter07.com/refund">Refund Policy</a>
           <p>Built by Brian Davis, After His Own Long Job Hunts. #JobHunter07</p>
         </div>
       </footer>
