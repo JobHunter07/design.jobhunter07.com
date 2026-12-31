@@ -1,32 +1,35 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import React from 'react';
-import UsersRolesMock from '../../components/users-roles/UsersRolesMock.jsx';
+import UsersRoles from '../../components/users-roles/UsersRolesMock.jsx';
 import { device } from '../blog-v2/viewports';
 
-// Admin > Users & Roles (Brian, Dec 30 2026). RBAC design mock: six
-// layout options from plans role-based-access-management/options.md,
-// switchable in every story, sample people only, changes stay local.
-// Roles align to the spec: Owner / Admin / Support / Moderator /
-// Auditor. Confirm + required reason, last-Owner guardrail,
-// permissions matrix, audit log, empty/loading/error demo states.
+// Admin > Users & Roles (Brian, Dec 31 2026: ship it — real, not a
+// design preview). Single Master–Detail layout, full width every
+// pixel, no right rail, no layout switcher. The right rail (Quick
+// Stats / Pending Changes / Recent Audit) lives ONLY on the
+// Dashboard / Admin Portal home; every other Admin view, this one
+// included, is full-width with no rail. Left nav stays, expanded by
+// default. Roles: Owner / Admin / Support / Moderator / Auditor.
+// Confirm + required reason, last-Owner guardrail, permissions
+// matrix, audit log, empty/loading/error states.
 const meta = {
   title: 'Admin/Users & Roles',
   parameters: {
     layout: 'fullscreen',
     docs: { description: { component:
-      'Role-based access management mock. Pick a layout option, toggle roles, save with a required reason and confirm step. The only Owner cannot be demoted. Sample people only — nothing is saved.' } },
+      'Role-based access management. Master–Detail, full width, no right rail. Toggle roles, save with a required reason and confirm step. The only Owner cannot be demoted.' } },
   },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const shell = (props: React.ComponentProps<typeof UsersRolesMock>) => (
-  <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+const shell = (props: React.ComponentProps<typeof UsersRoles>) => (
+  <div style={{ width: '100%', maxWidth: 'none', margin: 0, padding: 24, boxSizing: 'border-box' }}>
     <h1 style={{ fontFamily: 'Georgia, serif', margin: '0 0 6px' }}>Users &amp; Roles</h1>
     <p style={{ margin: '0 0 18px' }}>
-      Manage who can sign in to Admin and what they can do. Pick a layout option below; sample people only for now.
+      Manage who can sign in to Admin and what they can do.
     </p>
-    <UsersRolesMock {...props} />
+    <UsersRoles {...props} />
   </div>
 );
 const dark = (value: string) => ({
@@ -34,45 +37,25 @@ const dark = (value: string) => ({
   globals: { ...device(value).globals, theme: 'dark' },
 });
 
-export const Option1MasterDetail: Story = {
-  name: 'Option 1 — Master–Detail', ...device('desktop1440'),
-  render: () => shell({ initialOption: 0 }),
-};
-export const Option2StepFlow: Story = {
-  name: 'Option 2 — Step Flow', ...device('desktop1440'),
-  render: () => shell({ initialOption: 1 }),
-};
-export const Option3RoleBoard: Story = {
-  name: 'Option 3 — Role Board', ...device('desktop1440'),
-  render: () => shell({ initialOption: 2 }),
-};
-export const Option4TableSlideOver: Story = {
-  name: 'Option 4 — Table + Slide-Over', ...device('desktop1440'),
-  render: () => shell({ initialOption: 3 }),
-};
-export const Option5SummaryCards: Story = {
-  name: 'Option 5 — Summary Cards', ...device('desktop1440'),
-  render: () => shell({ initialOption: 4 }),
-};
-export const Option6GroupedRows: Story = {
-  name: 'Option 6 — Grouped Rows', ...device('desktop1440'),
-  render: () => shell({ initialOption: 5 }),
+export const MasterDetail: Story = {
+  name: 'Master–Detail', ...device('desktop1440'),
+  render: () => shell({}),
 };
 export const IPad: Story = {
-  name: 'Option 1 — iPad', ...device('ipad1180'),
-  render: () => shell({ initialOption: 0 }),
+  name: 'Master–Detail iPad', ...device('ipad1180'),
+  render: () => shell({}),
 };
 export const Phone: Story = {
-  name: 'Option 1 — Phone', ...device('phone390'),
-  render: () => shell({ initialOption: 0 }),
+  name: 'Master–Detail Phone', ...device('phone390'),
+  render: () => shell({}),
 };
 export const DesktopDark: Story = {
-  name: 'Option 1 — Desktop Dark', ...dark('desktop1440'),
-  render: () => shell({ initialOption: 0 }),
+  name: 'Master–Detail Desktop Dark', ...dark('desktop1440'),
+  render: () => shell({}),
 };
 export const PhoneDark: Story = {
-  name: 'Option 1 — Phone Dark', ...dark('phone390'),
-  render: () => shell({ initialOption: 0 }),
+  name: 'Master–Detail Phone Dark', ...dark('phone390'),
+  render: () => shell({}),
 };
 export const PermissionsMatrix: Story = {
   name: 'Permissions Matrix', ...device('desktop1440'),

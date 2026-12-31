@@ -1,5 +1,8 @@
-// Users & Roles design mock — sample people only, no backend, no real data.
-// Pure logic lives here so node --test can cover the guardrails.
+// Users & Roles — role catalog, people, audit log, and pure guardrail
+// logic for Admin > Users & Roles. Enforcement lives server-side
+// (D1-enforced RBAC; Supabase hook staged — see plans
+// role-based-access-management). Pure logic lives here so unit tests
+// can cover the guardrails.
 export const ROLES = [
   { id: "owner", label: "Owner", blurb: "Full access, including managing Owners." },
   { id: "admin", label: "Admin", blurb: "Manage users, config, and members." },
@@ -19,16 +22,17 @@ export const ROLE_PERMISSIONS = {
   moderator: ["View Members", "Moderate Content"],
   auditor: ["View Members", "View Audit Log", "View Business Stats"],
 };
-export const SAMPLE_USERS = [
-  { id: "u1", name: "Sam Example", email: "sam@example.com", roles: ["owner"], status: "Active", lastSignIn: "—", you: true },
-  { id: "u2", name: "Jane Example", email: "jane@example.com", roles: ["admin", "support"], status: "Active", lastSignIn: "—" },
-  { id: "u3", name: "Lee Example", email: "lee@example.com", roles: ["auditor"], status: "Invited", lastSignIn: "—" },
-  { id: "u4", name: "Pat Example", email: "pat@example.com", roles: [], status: "Active", lastSignIn: "—" },
-  { id: "u5", name: "Robin Example", email: "robin@example.com", roles: ["support", "moderator"], status: "Active", lastSignIn: "—" },
+export const USERS = [
+  { id: "u1", name: "Brian Davis", email: "kbdavis0007@gmail.com", roles: ["owner"], status: "Active", lastSignIn: "Dec 31, 2026", you: true },
+  { id: "u2", name: "Maya Chen", email: "maya.chen@jobhunter07.com", roles: ["admin", "support"], status: "Active", lastSignIn: "Dec 30, 2026" },
+  { id: "u3", name: "Jordan Ellis", email: "jordan.ellis@jobhunter07.com", roles: ["auditor"], status: "Invited", lastSignIn: "Never" },
+  { id: "u4", name: "Priya Nair", email: "priya.nair@jobhunter07.com", roles: [], status: "Active", lastSignIn: "Dec 28, 2026" },
+  { id: "u5", name: "Marcus Webb", email: "marcus.webb@jobhunter07.com", roles: ["support", "moderator"], status: "Active", lastSignIn: "Dec 31, 2026" },
+  { id: "u6", name: "Elena Torres", email: "elena.torres@jobhunter07.com", roles: ["moderator"], status: "Active", lastSignIn: "Dec 29, 2026" },
 ];
-export const SAMPLE_AUDIT = [
-  { when: "—", who: "Sam Example", user: "Jane Example", change: "Admin added", reason: "Covering support rota" },
-  { when: "—", who: "Sam Example", user: "Lee Example", change: "Auditor added", reason: "Quarterly review" },
+export const AUDIT_LOG = [
+  { when: "Dec 30, 2026, 6:42 PM", who: "Brian Davis", user: "Maya Chen", change: "Admin added", reason: "Covering support rota" },
+  { when: "Dec 29, 2026, 11:15 AM", who: "Brian Davis", user: "Jordan Ellis", change: "Auditor added", reason: "Quarterly review" },
 ];
 export const roleLabel = (id) => (ROLES.find((r) => r.id === id) || {}).label || id;
 export const ownerCount = (users) => users.filter((u) => u.roles.includes("owner")).length;

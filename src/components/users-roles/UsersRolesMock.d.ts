@@ -1,10 +1,9 @@
 import type { ReactElement } from 'react';
 
-export interface UsersRolesMockProps {
-  initialOption?: number;
+export interface UsersRolesProps {
   initialTab?: 'people' | 'permissions' | 'audit';
   initialState?: 'normal' | 'empty' | 'loading' | 'error';
   initialSelected?: string;
 }
-declare const UsersRolesMock: (props: UsersRolesMockProps) => ReactElement;
-export default UsersRolesMock;
+declare const UsersRoles: (props: UsersRolesProps) => ReactElement;
+export default UsersRoles;
